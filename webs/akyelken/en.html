@@ -2,166 +2,715 @@
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-G0FQ4GZC7D"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G0FQ4GZC7D"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
 
-  gtag('config', 'G-G0FQ4GZC7D');
-</script>
+      gtag('config', 'G-G0FQ4GZC7D');
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Akyazı Sailing and Water Sports Club in Trabzon. Your meeting point with the sea. Professional sailing courses, amateur seaman training, and sailing competitions in the Black Sea.">
     <meta name="keywords" content="akyazi sailing, trabzon sailing, trabzon water sports, sailing club turkey, sailing courses trabzon, amateur seaman training, trabzon maritime, black sea sailing, trabzon sailing club">
     <title>Akyazı Sailing and Water Sports Club | Trabzon</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & FontAwesome -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        :root { --main-blue: #003366; }
+        :root {
+            --brand-navy: #0b2545;
+            --brand-navy-dark: #07192f;
+            --brand-blue: #134074;
+            --brand-accent: #0284c7;
+            --brand-cyan: #0ea5e9;
+            --surface-bg: #f8fafc;
+            --surface-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            background-image: linear-gradient(rgba(255, 255, 255, 0.93), rgba(255, 255, 255, 0.73)), 
-                              url('imgs/yelken.jpg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--surface-bg);
+            color: var(--text-dark);
+            line-height: 1.65;
+            overflow-x: hidden;
         }
+
+        section {
+            scroll-margin-top: 85px;
+        }
+
+        /* Fixed / Sticky Navigation */
+        .custom-navbar {
+            background: rgba(11, 37, 69, 0.95) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            font-size: 1.2rem;
+            color: #ffffff !important;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.85) !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link:focus {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Social Media Buttons */
+        .btn-youtube {
+            background-color: #ff0000;
+            color: #ffffff;
+            border: none;
+            transition: all 0.25s ease;
+        }
+        .btn-youtube:hover {
+            background-color: #cc0000;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .btn-instagram {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: #ffffff;
+            border: none;
+            transition: all 0.25s ease;
+        }
+        .btn-instagram:hover {
+            opacity: 0.92;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
         .hero-section {
-            /* Yelken Görseli Arka Planı */
-            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
-                        url('https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&q=80&w=2000');
-            background-size: cover; 
-            background-position: center; 
-            height: 70vh; 
-            color: white; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center;
-            text-align: center;
+            position: relative;
+            min-height: 85vh;
+            background: linear-gradient(135deg, rgba(7, 25, 47, 0.88) 0%, rgba(11, 37, 69, 0.78) 55%, rgba(2, 132, 199, 0.65) 100%),
+                        url('imgs/yelken.jpg') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+            padding: 100px 0 80px 0;
         }
-        .btn-instagram { background-color: #E1306C; color: white; border: none; }
-        .btn-instagram:hover { background-color: #b32656; color: white; }
-        .map-box { border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid #ddd; }
-        .navbar { background-color: var(--main-blue) !important; }
-        .mission-vision-card {
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #e0f2fe;
+            padding: 0.4rem 1.1rem;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2.3rem, 5vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-lead {
+            font-size: clamp(1.1rem, 2vw, 1.45rem);
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 300;
+            max-width: 680px;
+            margin: 0 auto 2.2rem auto;
+        }
+
+        /* Quick Stat Cards */
+        .hero-stat-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            padding: 1.2rem;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+        .hero-stat-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-4px);
+        }
+
+        /* Modern Cards */
+        .custom-card {
+            background: var(--surface-card);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 2.2rem 1.8rem;
             height: 100%;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-            padding: 2rem;
-            background-color: #ffffff;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
         }
-        .mission-vision-card i {
-            color: var(--main-blue);
+
+        .custom-card:hover {
+            transform: translateY(-6px);
+            border-color: #7dd3fc;
+            box-shadow: 0 20px 30px -10px rgba(14, 165, 233, 0.15);
+        }
+
+        .card-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .icon-blue { background: #e0f2fe; color: #0284c7; }
+        .icon-gold { background: #fef3c7; color: #d97706; }
+        .icon-green { background: #dcfce7; color: #16a34a; }
+        .icon-purple { background: #ede9fe; color: #7c3aed; }
+
+        /* Vision & Mission Cards */
+        .vm-card-modern {
+            background: #ffffff;
+            border-radius: 22px;
+            border: 1px solid #e2e8f0;
+            padding: 2.5rem 2rem;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .vm-card-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #0284c7, #0b2545);
+        }
+
+        .vm-card-modern:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(11, 37, 69, 0.12);
+        }
+
+        /* Section Header Title Underline */
+        .section-header-title {
+            position: relative;
+            display: inline-block;
+            font-weight: 800;
+            color: var(--brand-navy);
+            letter-spacing: -0.5px;
+        }
+
+        .section-header-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+            border-radius: 2px;
+            margin: 10px auto 0 auto;
+        }
+
+        /* Map Wrapper & Cover */
+        .map-wrapper {
+            background: #ffffff;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+        }
+
+        .map-link-cover {
+            display: block;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            background-color: #0b2545;
+        }
+
+        .map-link-cover img {
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease, filter 0.3s ease;
+        }
+
+        .map-link-cover:hover img {
+            transform: scale(1.025);
+            filter: brightness(0.97);
+        }
+
+        .map-badge-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(11, 37, 69, 0.92);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(6px);
+            transition: all 0.25s ease;
+        }
+
+        .map-link-cover:hover .map-badge-hint {
+            background: #0284c7;
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        .site-footer {
+            background-color: var(--brand-navy-dark);
+            color: #94a3b8;
+            padding: 70px 0 25px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .footer-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.2s ease;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-link:hover {
+            color: #38bdf8;
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <!-- STICKY NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar sticky-top">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="index.html">AKYAZI SAILING AND WATER SPORTS CLUB</a>
-            <div class="ms-auto d-flex align-items-center">
-                <a href="index.html" class="btn btn-outline-light btn-sm me-3">Türkçe <i class="fas fa-globe ms-1"></i></a>
-                <a href="https://www.youtube.com/@yelkeng%C3%BCnl%C3%BCkleri" target="_blank" class="btn btn-danger btn-sm d-none d-md-block me-2">
-                    <i class="fab fa-youtube me-1"></i> Subscribe
-                </a>
-                <a href="https://www.instagram.com/akyaziyelken/" target="_blank" class="btn btn-instagram btn-sm d-none d-md-block">
-                    <i class="fab fa-instagram me-1"></i> Follow
-                </a>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <i class="fas fa-sailboat text-info fs-4"></i>
+                <span>AKYAZI SAILING <span class="d-none d-sm-inline fw-light text-white-50">| Trabzon</span></span>
+            </a>
+
+            <!-- Mobile Menu Toggle Button -->
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Links (Easily extensible for future subpages) -->
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#hero"><i class="fas fa-home me-1 opacity-75"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#activities"><i class="fas fa-compass me-1 opacity-75"></i> Activities</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#vision"><i class="fas fa-anchor me-1 opacity-75"></i> Mission & Vision</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#video"><i class="fas fa-play-circle me-1 opacity-75"></i> Video</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#location"><i class="fas fa-map-marker-alt me-1 opacity-75"></i> Location</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="docs/amator-denizci-egitim-dokumani.pdf" target="_blank"><i class="fas fa-file-pdf me-1 text-warning"></i> Training Guide</a>
+                    </li>
+                </ul>
+
+                <!-- Language Switcher & Social Media -->
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    <a href="index.html" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-semibold">
+                        <i class="fas fa-globe me-1"></i> Türkçe
+                    </a>
+                    <a href="https://www.youtube.com/@yelkeng%C3%BCnl%C3%BCkleri" target="_blank" class="btn btn-youtube btn-sm rounded-pill px-3 fw-semibold" title="YouTube Channel">
+                        <i class="fab fa-youtube me-1"></i> <span class="d-none d-xl-inline">Subscribe</span>
+                    </a>
+                    <a href="https://www.instagram.com/akyaziyelken/" target="_blank" class="btn btn-instagram btn-sm rounded-pill px-3 fw-semibold" title="Instagram Profile">
+                        <i class="fab fa-instagram me-1"></i> <span class="d-none d-xl-inline">Follow</span>
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
 
-    <header class="hero-section">
-        <div class="container">
-            <h1 class="display-3 fw-bold mb-3">Your Meeting Point with the Sea</h1>
-            <p class="lead fs-3">In the heart of Trabzon, we take the wind with us.</p>
-            <div class="d-flex justify-content-center gap-3 mt-4 d-md-none">
-                <a href="https://www.youtube.com/@yelkeng%C3%BCnl%C3%BCkleri" target="_blank" class="btn btn-danger btn-lg">
-                    <i class="fab fa-youtube me-1"></i> Subscribe
-                </a>
-                <a href="https://www.instagram.com/akyaziyelken/" target="_blank" class="btn btn-instagram btn-lg">
-                    <i class="fab fa-instagram me-1"></i> Follow
-                </a>
+    <!-- HERO SECTION -->
+    <header class="hero-section" id="hero">
+        <div class="container text-center">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="hero-badge">
+                        <i class="fas fa-water me-2 text-info"></i> Trabzon Akyazı Sailing and Water Sports Club
+                    </div>
+                    <h1 class="hero-title">Your Meeting Point with the Sea</h1>
+                    <p class="hero-lead">In the heart of Trabzon, we harness the wind of the Black Sea and set sail into the open blue.</p>
+                    
+                    <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+                        <a href="#activities" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm fw-semibold">
+                            <i class="fas fa-compass me-2"></i> Explore Our Activities
+                        </a>
+                        <a href="docs/amator-denizci-egitim-dokumani.pdf" target="_blank" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold">
+                            <i class="fas fa-file-pdf me-2 text-warning"></i> Training Document
+                        </a>
+                        <a href="#location" class="btn btn-light btn-lg rounded-pill px-4 fw-semibold text-dark">
+                            <i class="fas fa-map-marked-alt me-2 text-danger"></i> Location & Access
+                        </a>
+                    </div>
+
+                    <!-- Highlight Badges Strip -->
+                    <div class="row g-3 justify-content-center text-start">
+                        <div class="col-6 col-md-3">
+                            <div class="hero-stat-card">
+                                <i class="fas fa-sailboat text-info fs-4 mb-2"></i>
+                                <h6 class="fw-bold mb-1 text-white">Sailing Courses</h6>
+                                <small class="text-white-50">Programs for all ages</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="hero-stat-card">
+                                <i class="fas fa-id-card text-warning fs-4 mb-2"></i>
+                                <h6 class="fw-bold mb-1 text-white">Amateur Seaman</h6>
+                                <small class="text-white-50">Official training guide</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="hero-stat-card">
+                                <i class="fas fa-trophy text-success fs-4 mb-2"></i>
+                                <h6 class="fw-bold mb-1 text-white">Sailing Regattas</h6>
+                                <small class="text-white-50">Black Sea competitions</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="hero-stat-card">
+                                <i class="fas fa-map-pin text-danger fs-4 mb-2"></i>
+                                <h6 class="fw-bold mb-1 text-white">Akyazı Stadium</h6>
+                                <small class="text-white-50">Central, easy access</small>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="container py-5">
-        <div class="row justify-content-center mb-5">
-            <div class="col-lg-8 text-center">
-                <h2 class="display-6 fw-bold text-primary mb-4">Our Mission and Activities</h2>
-                <p class="lead">We are here to encourage the people of Trabzon, a maritime city, to build a closer bond with the sea.</p>
-                <p>Discovering the power of nature and the wind, we set sail into the blue. We organize activities suitable for all levels within our club:</p>
-                
-                <div class="mt-4 text-start d-inline-block">
-                    <div class="d-flex align-items-start mb-3">
-                        <i class="fas fa-check-circle text-success fs-4 me-3 mt-1"></i>
-                        <div>
-                            <strong>Professional Sailing Courses:</strong> Learn the fundamentals of sailing with expert instructors.
-                            <a href="docs/amator-denizci-egitim-dokumani.pdf" target="_blank" class="d-inline-block mt-2 badge bg-primary text-white text-decoration-none p-2 fs-6">
-                                <i class="fas fa-file-pdf me-1"></i> Amateur Seaman Training Document
-                            </a>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-start mb-3">
-                        <i class="fas fa-trophy text-warning fs-4 me-3 mt-1"></i>
-                        <div><strong>Exciting Competitions:</strong> Experience the thrill of competition in the fierce waters of the Black Sea.</div>
-                    </div>
-                    <div class="d-flex align-items-start">
-                        <i class="fas fa-users text-info fs-4 me-3 mt-1"></i>
-                        <div><strong>Social Meetings:</strong> Become part of a large family that shares a love for the sea.</div>
-                    </div>
-                </div>
-            </div>
+    <!-- ACTIVITIES & PURPOSE -->
+    <main class="container py-5" id="activities">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold mb-2">What We Do</span>
+            <h2 class="display-6 section-header-title">Our Mission and Activities</h2>
+            <p class="lead text-muted mt-3 max-w-700 mx-auto" style="max-width: 720px;">
+                We are here to encourage the people of Trabzon, a historic maritime city, to build a closer bond with the sea.
+                Discovering the power of nature and the wind, we set sail into the blue. We organize activities suitable for all levels within our club:
+            </p>
         </div>
 
-        <div class="row justify-content-center mb-5 g-4">
-            <div class="col-md-6">
-                <div class="mission-vision-card">
-                    <h2 class="fw-bold text-primary mb-3"><i class="fas fa-bullseye me-2"></i>Our Mission</h2>
-                    <p class="mb-0">To cultivate a rich maritime culture in the historic sea city of Trabzon by connecting people of all ages with the sea and the wind; and to make sailing accessible and sustainable in the Black Sea through safe, professional trainings and dynamic regattas.</p>
+        <div class="row g-4 mb-5">
+            <!-- Card 1: Professional Sailing Courses -->
+            <div class="col-md-6 col-lg-3">
+                <div class="custom-card">
+                    <div class="card-icon icon-blue">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-3">Professional Sailing Courses</h5>
+                    <p class="text-muted flex-grow-1">
+                        Learn the fundamentals of sailing with expert instructors, master the winds, and connect safely with the sea.
+                    </p>
+                    <div class="mt-3">
+                        <a href="docs/amator-denizci-egitim-dokumani.pdf" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-semibold">
+                            <i class="fas fa-file-pdf me-1 text-danger"></i> Training Document (PDF)
+                        </a>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="mission-vision-card">
-                    <h2 class="fw-bold text-primary mb-3"><i class="fas fa-eye me-2"></i>Our Vision</h2>
-                    <p class="mb-0">To transform Trabzon into one of the leading sailing and water sports hubs in the Black Sea region; to become a prominent venue hosting prestigious national and international regattas, and to establish our club as a pioneering brand in the global sailing community by raising environmentally conscious, disciplined, and self-confident athletes.</p>
-                </div>
-            </div>
-        </div>
 
-        <div class="row justify-content-center mb-5">
-            <div class="col-lg-10 text-center">
-                <h2 class="display-6 fw-bold text-primary mb-4">Sailing Diaries</h2>
-                <p class="lead mb-4">Watch our video on our YouTube channel to join our sea adventures, racing excitement, and training moments!</p>
-                <div class="ratio ratio-16x9 shadow rounded overflow-hidden">
-                    <iframe src="https://www.youtube-nocookie.com/embed/xAgdK1oJyuc" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            <!-- Card 2: Competitions -->
+            <div class="col-md-6 col-lg-3">
+                <div class="custom-card">
+                    <div class="card-icon icon-gold">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-3">Exciting Competitions</h5>
+                    <p class="text-muted flex-grow-1">
+                        Experience the thrill of competition, team spirit, and adrenaline in the fierce waters of the Black Sea.
+                    </p>
+                    <div class="mt-3">
+                        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2 w-100">
+                            <i class="fas fa-flag-checkered me-1"></i> Black Sea Regattas
+                        </span>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="map-box h-100 bg-light text-center">
-                    <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d895.2724377899483!2d39.6558620919571!3d40.99624753666475!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40643f51ff6c6c51%3A0x675b33101b7a2051!2sTRABZON%20AKYAZI%20YELKEN%20VE%20SU%20SPORLARI%20KULUB%C3%9C!5e1!3m2!1str!2str!4v1775402814743!5m2!1str!2str" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    <div class="p-4 bg-white border-top">
-                        <p class="mb-3 text-center"><i class="fas fa-map-marker-alt text-danger me-2"></i> Şenol Güneş Sports Complex Medical Park Stadium entrance, 61195 Ortahisar/Trabzon</p>
-                        <a href="https://www.google.com/maps/dir//Akyaz%C4%B1+Yelken+Kul%C3%BCb%C3%BC" target="_blank" class="btn btn-primary btn-lg px-5 shadow">
-                            <i class="fas fa-directions me-2"></i> Get Directions
+            <!-- Card 3: Social Meetings -->
+            <div class="col-md-6 col-lg-3">
+                <div class="custom-card">
+                    <div class="card-icon icon-green">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-3">Social Meetings</h5>
+                    <p class="text-muted flex-grow-1">
+                        Become part of a welcoming, passionate community that shares a lifelong love for the sea and sailing.
+                    </p>
+                    <div class="mt-3">
+                        <span class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-2 w-100">
+                            <i class="fas fa-heart me-1"></i> Club Family
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Calendar -->
+            <div class="col-md-6 col-lg-3">
+                <div class="custom-card">
+                    <div class="card-icon icon-purple">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-3">Activity Calendar</h5>
+                    <p class="text-muted flex-grow-1">
+                        Follow our club's up-to-date racing, training, and social event schedules in real time.
+                    </p>
+                    <div class="mt-3">
+                        <a href="https://calendar.google.com/calendar/embed?src=c_51cc23f3850b987eaf72e4229c5586c6650ed28994bf760fb729319dedddfafd%40group.calendar.google.com&ctz=Europe%2FIstanbul" target="_blank" class="btn btn-outline-info btn-sm rounded-pill w-100 fw-semibold">
+                            <i class="fas fa-external-link-alt me-1"></i> View Calendar
                         </a>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- MISSION & VISION SECTION -->
+        <section class="py-4" id="vision">
+            <div class="text-center mb-5">
+                <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2 fw-semibold mb-2">Our Horizon</span>
+                <h2 class="display-6 section-header-title">Our Goals Along the Winds</h2>
+                <p class="lead text-muted mt-3">Our vision and mission guide us with every sail we hoist.</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-6">
+                    <div class="vm-card-modern">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="card-icon icon-blue mb-0">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold text-primary mb-0">Our Vision</h3>
+                                <small class="text-muted">Empowering future mariners</small>
+                            </div>
+                        </div>
+                        <p class="text-muted fs-6 mb-0">
+                            To transform Trabzon into one of the leading sailing and water sports hubs in the Black Sea region;
+                            to become a prominent venue hosting prestigious national and international regattas, and to
+                            establish our club as a pioneering brand in the global sailing community by raising environmentally
+                            conscious, disciplined, and self-confident athletes.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="vm-card-modern">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="card-icon icon-gold mb-0">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold text-primary mb-0">Our Mission</h3>
+                                <small class="text-muted">Cultivating a maritime culture</small>
+                            </div>
+                        </div>
+                        <p class="text-muted fs-6 mb-0">
+                            To cultivate a rich maritime culture in the historic sea city of Trabzon by connecting people
+                            of all ages with the sea and the wind; and to make sailing accessible and sustainable in
+                            the Black Sea through safe, professional trainings and dynamic regattas.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAILING DIARIES VIDEO SECTION -->
+        <section class="py-5" id="video">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 text-center">
+                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 fw-semibold mb-2">YouTube Channel</span>
+                    <h2 class="display-6 section-header-title mb-3">Sailing Diaries</h2>
+                    <p class="lead text-muted mb-4">
+                        Watch our video on our YouTube channel to join our sea adventures, racing excitement, and training moments!
+                    </p>
+                    
+                    <div class="ratio ratio-16x9 rounded-4 shadow-lg overflow-hidden border border-2 border-white">
+                        <iframe src="https://www.youtube-nocookie.com/embed/xAgdK1oJyuc" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="https://www.youtube.com/@yelkeng%C3%BCnl%C3%BCkleri" target="_blank" class="btn btn-youtube btn-lg rounded-pill px-4 shadow-sm fw-semibold">
+                            <i class="fab fa-youtube me-2"></i> Subscribe to Our YouTube Channel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOCATION & MAP SECTION -->
+        <section class="py-5" id="location">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold mb-2">Find Us</span>
+                        <h2 class="display-6 section-header-title">Club Location & Directions</h2>
+                        <p class="text-muted mt-2">Click on the map preview below to view our location directly on Google Maps.</p>
+                    </div>
+
+                    <div class="map-wrapper">
+                        <!-- Static Map Image & Clickable Link -->
+                        <a href="https://www.google.com/maps/place/TRABZON+AKYAZI+YELKEN+VE+SU+SPORLARI+KULUB%C3%9C/@40.9962475,39.6558621,17z" target="_blank" rel="noopener noreferrer" class="map-link-cover" title="View on Google Maps">
+                            <img src="imgs/map.png" alt="Trabzon Akyazı Sailing and Water Sports Club Location" class="img-fluid">
+                            <div class="map-badge-hint">
+                                <i class="fas fa-external-link-alt me-1"></i> Open on Google Maps
+                            </div>
+                        </a>
+
+                        <!-- Location Description and Directions Button -->
+                        <div class="p-4 bg-white text-center">
+                            <p class="fs-6 mb-3 text-secondary">
+                                <i class="fas fa-map-marker-alt text-danger me-2 fs-5"></i>
+                                <strong>Address:</strong> Şenol Güneş Sports Complex Medical Park Stadium entrance, 61195 Ortahisar/Trabzon
+                            </p>
+                            <div class="d-flex flex-wrap justify-content-center gap-3">
+                                <a href="https://www.google.com/maps/place/TRABZON+AKYAZI+YELKEN+VE+SU+SPORLARI+KULUB%C3%9C/@40.9962475,39.6558621,17z" target="_blank" class="btn btn-outline-primary btn-lg rounded-pill px-4 shadow-sm fw-semibold">
+                                    <i class="fas fa-map me-2"></i> View on Map
+                                </a>
+                                <a href="https://www.google.com/maps/dir//Akyaz%C4%B1+Yelken+Kul%C3%BCb%C3%BC" target="_blank" class="btn btn-primary btn-lg rounded-pill px-5 shadow fw-semibold">
+                                    <i class="fas fa-directions me-2"></i> Get Directions
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <footer class="bg-dark text-white py-4 text-center">
+    <!-- MODERN FOOTER -->
+    <footer class="site-footer">
         <div class="container">
-            <p class="mb-0">© 2025 Akyazı Sailing and Water Sports Club. All Rights Reserved.</p>
+            <div class="row g-4 pb-4">
+                <!-- About Club -->
+                <div class="col-lg-5">
+                    <h5 class="text-white fw-bold d-flex align-items-center gap-2 mb-3">
+                        <i class="fas fa-sailboat text-info"></i> AKYAZI SAILING AND WATER SPORTS CLUB
+                    </h5>
+                    <p class="text-white-50 pe-lg-4 mb-3">
+                        Dedicated to spreading maritime culture in Trabzon, making sailing accessible for all generations, and cultivating successful athletes who represent the Black Sea on national and international stages.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="https://www.youtube.com/@yelkeng%C3%BCnl%C3%BCkleri" target="_blank" class="btn btn-youtube btn-sm rounded-circle p-2" style="width: 38px; height: 38px;" title="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="https://www.instagram.com/akyaziyelken/" target="_blank" class="btn btn-instagram btn-sm rounded-circle p-2" style="width: 38px; height: 38px;" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.google.com/maps/place/TRABZON+AKYAZI+YELKEN+VE+SU+SPORLARI+KULUB%C3%9C/@40.9962475,39.6558621,17z" target="_blank" class="btn btn-outline-light btn-sm rounded-circle p-2" style="width: 38px; height: 38px;" title="Google Maps">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-6 col-lg-3">
+                    <h6 class="text-white fw-bold mb-3 text-uppercase">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#hero" class="footer-link"><i class="fas fa-angle-right me-1 text-info"></i> Home</a></li>
+                        <li><a href="#activities" class="footer-link"><i class="fas fa-angle-right me-1 text-info"></i> Activities</a></li>
+                        <li><a href="#vision" class="footer-link"><i class="fas fa-angle-right me-1 text-info"></i> Mission & Vision</a></li>
+                        <li><a href="#video" class="footer-link"><i class="fas fa-angle-right me-1 text-info"></i> Sailing Diaries</a></li>
+                        <li><a href="#location" class="footer-link"><i class="fas fa-angle-right me-1 text-info"></i> Location & Access</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources & Documents -->
+                <div class="col-6 col-lg-4">
+                    <h6 class="text-white fw-bold mb-3 text-uppercase">Resources & Documents</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a href="docs/amator-denizci-egitim-dokumani.pdf" target="_blank" class="footer-link">
+                                <i class="fas fa-file-pdf me-2 text-danger"></i> Amateur Seaman Training Guide
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="https://calendar.google.com/calendar/embed?src=c_51cc23f3850b987eaf72e4229c5586c6650ed28994bf760fb729319dedddfafd%40group.calendar.google.com&ctz=Europe%2FIstanbul" target="_blank" class="footer-link">
+                                <i class="fas fa-calendar-alt me-2 text-info"></i> Club Activity Calendar
+                            </a>
+                        </li>
+                        <li class="mt-3 text-white-50">
+                            <small><i class="fas fa-map-pin me-1 text-danger"></i> Ortahisar / Trabzon, Turkey</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="border-secondary my-3 opacity-25">
+
+            <div class="row align-items-center pt-2">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 text-white-50 small">© 2025 Akyazı Sailing and Water Sports Club. All Rights Reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <a href="index.html" class="text-white-50 small text-decoration-none me-3">Türkçe Sürüm</a>
+                    <a href="#hero" class="text-white-50 small text-decoration-none"><i class="fas fa-arrow-up me-1"></i> Back to Top</a>
+                </div>
+            </div>
         </div>
     </footer>
 
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
