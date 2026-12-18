@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. Giriş-Çıkış Akışları ve Dosya I/O — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: &lt;iomanip&gt; Formatlayıcı ve Dosya Akış Modları</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="numVal">Sayı (double)</label>
+          <input type="number" step="0.001" id="numVal" value="3.14159">
+        </div>
+        <div class="control-group">
+          <label for="precVal">setprecision: <strong id="precLbl">2</strong></label>
+          <input type="range" id="precVal" min="0" max="6" value="2">
+        </div>
+        <div class="control-group">
+          <label for="widthVal">setw: <strong id="widthLbl">12</strong></label>
+          <input type="range" id="widthVal" min="4" max="20" value="12">
+        </div>
+        <div class="control-group">
+          <label for="fillChar">setfill Karakteri</label>
+          <select id="fillChar">
+            <option value="*">* (Yıldız)</option>
+            <option value="0">0 (Sıfır)</option>
+            <option value=".">. (Nokta)</option>
+            <option value=" ">Boşluk</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="alignSel">Hizalama</label>
+          <select id="alignSel">
+            <option value="right">std::right (Sağa)</option>
+            <option value="left">std::left (Sola)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="fileMode">Dosya Açma Modu</label>
+          <select id="fileMode">
+            <option value="out">std::ios::out (Üzerine Yaz)</option>
+            <option value="app">std::ios::app (Sona Ekle)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="viz-box" id="ioViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>io_demo.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / dosya</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const val = parseFloat(document.getElementById("numVal").value);
+      const safeVal = isNaN(val) ? 3.14159 : val;
+      const prec = parseInt(document.getElementById("precVal").value, 10);
+      const width = parseInt(document.getElementById("widthVal").value, 10);
+      const fill = document.getElementById("fillChar").value;
+      const align = document.getElementById("alignSel").value;
+      const fmode = document.getElementById("fileMode").value;
+
+      document.getElementById("precLbl").textContent = prec;
+      document.getElementById("widthLbl").textContent = width;
+
+      const numStr = safeVal.toFixed(prec);
+      const padLen = Math.max(0, width - numStr.length);
+      const pad = fill.repeat(padLen);
+      const formatted = align === "right" ? (pad + numStr) : (numStr + pad);
+
+      // Character slot visualizer
+      let cells = '<div style="font-weight:700;margin-bottom:8px;">Biçimlendirilmiş Alan Genişliği (Toplam ' + formatted.length + ' karakter):</div><div class="mem-grid" style="gap:4px;">';
+      for (let i = 0; i < formatted.length; i++) {
+        const ch = formatted[i];
+        const isPad = (align === "right" && i < padLen) || (align === "left" && i >= numStr.length);
+        cells += '<div class="mem-cell ' + (isPad ? "warn" : "active") + '" style="min-width:34px;padding:6px 4px;"><div class="mem-val" style="font-size:0.95rem;">' + (ch === " " ? "␣" : CppApp.escapeHtml(ch)) + '</div><div class="mem-addr">' + i + '</div></div>';
+      }
+      cells += "</div>";
+
+      const prevFile = "Eski Kayit: 100";
+      const newFile = fmode === "app" ? (prevFile + "\nYeni Kayit: " + formatted) : ("Yeni Kayit: " + formatted);
+      cells += '<div class="alert ' + (fmode === "app" ? "alert-success" : "alert-warn") + '"><strong>notlar.txt İçeriği (' + (fmode === "app" ? "ios::app — Eski veri korundu" : "ios::out — Eski veri silindi") + '):</strong><pre style="margin:6px 0 0;font-family:var(--font-mono);">' + CppApp.escapeHtml(newFile) + "</pre></div>";
+      document.getElementById("ioViz").innerHTML = cells;
+
+      const fillLiteral = fill === " " ? "' '" : ("'" + fill + "'");
+      const modeCode = fmode === "app" ? "std::ios::app" : "std::ios::out";
+
+      const code =
+        "#include <iostream>\n#include <iomanip>\n#include <fstream>\n\n" +
+        "int main() {\n" +
+        "    double val = " + safeVal + ";\n" +
+        "    std::cout << std::fixed << std::setprecision(" + prec + ")\n" +
+        "              << std::" + align + " << std::setw(" + width + ") << std::setfill(" + fillLiteral + ")\n" +
+        '              << val << "\\n";\n\n' +
+        '    std::ofstream outFile("notlar.txt", ' + modeCode + ");\n" +
+        '    outFile << "Yeni Kayit: " << std::fixed << std::setprecision(' + prec + ") << val << \"\\n\";\n" +
+        "    outFile.close();\n" +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+      CppApp.renderConsole("consoleOut", [
+        { type: "out", text: formatted },
+        { type: "info", text: "[notlar.txt dosyasına " + modeCode + " modunda yazıldı]" }
+      ]);
+    }
+
+    ["numVal", "precVal", "widthVal", "fillChar", "alignSel", "fileMode"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_3_io",
+      summary: [
+        "<code>std::setw(n)</code> yalnızca hemen ardından gelen çıktı öğesine etki eder; <code>setfill</code> ve <code>setprecision</code> kalıcıdır.",
+        "<code>std::fixed</code> ile <code>std::setprecision(k)</code> birlikte kullanıldığında virgülden sonra tam olarak <code>k</code> basamak yazdırılır.",
+        "<code>cin.ignore()</code> tamponda kalan <code>'\\n'</code> karakterini temizler; <code>cin.clear()</code> hatalı akış bayraklarını sıfırlar.",
+        "<code>std::ofstream</code> varsayılan olarak dosyayı sıfırlar (<code>ios::out</code>); mevcut içeriği korumak için <code>std::ios::app</code> kullanılır."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "Aşağıdaki kodun konsol çıktısı nedir? (Tam karakterleri yazın)",
+          code: "std::cout << std::setw(5) << std::setfill('0') << 42;",
+          answer: ["00042"],
+          placeholder: "Örn: 00042",
+          explanation: "Varsayılan hizalama sağa (right) olduğu için 5 karakterlik alanda sol taraf '0' ile doldurulur: 00042."
+        },
+        {
+          type: "mcq",
+          prompt: "Bir metin dosyasının mevcut içeriğini SİLMEDEN sonuna yeni satır eklemek için hangi mod kullanılır?",
+          options: ["std::ios::trunc", "std::ios::app", "std::ios::in", "std::ios::binary"],
+          answer: 1,
+          explanation: "std::ios::app (append) yazma imlecini dosyanın sonuna konumlandırır ve eski veriyi korur."
+        },
+        {
+          type: "mcq",
+          prompt: "`std::cin >> age;` ardından `std::getline(std::cin, name);` çağrıldığında `name` neden boş okunabilir?",
+          options: [
+            "getline yalnızca int okur",
+            "cin >> age sonrası tamponda kalan '\\n' karakterini getline hemen satır sonu olarak okur",
+            "std::string boşluk kabul etmez",
+            "cin her zaman tamponu otomatik siler"
+          ],
+          answer: 1,
+          explanation: "cin >> operatörü satır sonu '\\n' karakterini tamponda bırakır; arada cin.ignore() çağrılmalıdır."
+        },
+        {
+          type: "mcq",
+          prompt: "Aşağıdaki manipülatörlerden hangisi yalnızca hemen sonraki TEK bir çıktı öğesi için geçerlidir?",
+          options: ["std::fixed", "std::setprecision", "std::setw", "std::setfill"],
+          answer: 2,
+          explanation: "std::setw(n) kalıcı değildir; bir sonraki çıktıdan sonra genişlik tekrar 0'a sıfırlanır."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

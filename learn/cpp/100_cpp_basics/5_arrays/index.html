@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5. 1B Diziler, Bellek Modeli ve Stringler — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Ardışık Bellek Kutuları, Sınır Aşımı (UB) ve Stringler</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="idxRange">Erişilen İndeks (arr[idx]): <strong id="idxLbl">2</strong></label>
+          <input type="range" id="idxRange" min="0" max="6" value="2">
+        </div>
+        <div class="control-group">
+          <label for="newVal">Yeni Değer (arr[idx] = val)</label>
+          <input type="number" id="newVal" value="99">
+        </div>
+        <div class="control-group">
+          <label for="strInput">Metin (C-String vs std::string)</label>
+          <input type="text" id="strInput" value="KTU" maxlength="8">
+        </div>
+      </div>
+
+      <div class="viz-box" id="arrViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>arrays.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / UB</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const baseArr = [10, 20, 30, 40, 50];
+      const idx = parseInt(document.getElementById("idxRange").value, 10);
+      document.getElementById("idxLbl").textContent = idx;
+      const newVal = parseInt(document.getElementById("newVal").value, 10) || 0;
+      const str = (document.getElementById("strInput").value || "KTU").slice(0, 8);
+
+      const isUB = idx >= baseArr.length;
+      const baseAddr = 0x2000;
+
+      let html = '<div style="font-weight:700;margin-bottom:8px;">int arr[5] — Ardışık Bellek Yerleşimi (Her int = 4 byte)</div><div class="mem-grid" style="margin-bottom:14px;">';
+      for (let i = 0; i < 7; i++) {
+        const addr = "0x" + (baseAddr + i * 4).toString(16).toUpperCase();
+        const out = i >= 5;
+        const val = out ? (i === idx ? "???" : "çöp") : (i === idx ? newVal : baseArr[i]);
+        const cls = i === idx ? (out ? "danger" : "active") : (out ? "warn" : "");
+        html += '<div class="mem-cell ' + cls + '" style="flex:1;"><div class="mem-addr">' + addr + '</div><div class="mem-name">' + (out ? "SINIR DIŞI [" + i + "]" : "arr[" + i + "]") + '</div><div class="mem-val">' + val + '</div><div class="mem-meta">' + (out ? "Başka değişken!" : "Geçerli alan") + '</div></div>';
+      }
+      html += "</div>";
+
+      if (isUB) {
+        html += '<div class="alert alert-danger"><strong>Sınır Aşımı (Out-of-Bounds → Undefined Behavior)!</strong> <code>arr[5]</code> dizisinin geçerli indeksleri <code>0..4</code> arasıdır. <code>arr[' + idx + ']</code> erişimi komşu belleği bozar!</div>';
+      }
+
+      html += '<div style="font-weight:700;margin:12px 0 8px;">C-String (char cstr[' + (str.length + 1) + ']) Bellek Kutuları — Sonlandırıcı \'\\0\' dahil:</div><div class="mem-grid" style="gap:6px;">';
+      for (let i = 0; i < str.length; i++) {
+        html += '<div class="mem-cell active" style="min-width:54px;"><div class="mem-name">[' + i + ']</div><div class="mem-val">\'' + CppApp.escapeHtml(str[i]) + '\'</div></div>';
+      }
+      html += '<div class="mem-cell success" style="min-width:64px;"><div class="mem-name">[' + str.length + ']</div><div class="mem-val">\'\\0\'</div><div class="mem-meta">Null</div></div>';
+      html += "</div>";
+      document.getElementById("arrViz").innerHTML = html;
+
+      const safeStr = str.replace(/"/g, '\\"');
+      const code =
+        "#include <iostream>\n#include <string>\n\n" +
+        "int main() {\n" +
+        "    int arr[5] = {10, 20, 30, 40, 50};\n" +
+        "    arr[" + idx + "] = " + newVal + ";" + (isUB ? " // TEHLIKE: Out-of-bounds (UB)!" : "") + "\n" +
+        '    std::cout << "arr[' + idx + '] = " << arr[' + idx + '] << "\\n";\n\n' +
+        '    std::string s = "' + safeStr + '";\n' +
+        '    std::cout << "std::string: " << s << " (size=" << s.size() << ")\\n";\n' +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = [];
+      if (isUB) {
+        con.push({ type: "warn", text: "Undefined Behavior (UB): arr[" + idx + "] dizi sınırlarının dışında! (Geçerli: 0..4)" });
+        con.push({ type: "err", text: "AddressSanitizer: stack-buffer-overflow on address 0x" + (baseAddr + idx * 4).toString(16).toUpperCase() });
+      } else {
+        con.push({ type: "out", text: "arr[" + idx + "] = " + newVal });
+        con.push({ type: "out", text: "std::string: " + str + " (size=" + str.length + ")" });
+      }
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    ["idxRange", "newVal", "strInput"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_5_arrays",
+      summary: [
+        "1B diziler bellekte <strong>ardışık (contiguous)</strong> olarak saklanır; <code>arr[i]</code> adresi <code>base + i * sizeof(T)</code> ile hesaplanır.",
+        "C++ ham dizileri sınır kontrolü yapmaz; <code>0 .. N-1</code> dışına çıkmak <strong>Undefined Behavior (UB)</strong> üretir.",
+        "C-tarzı stringler (<code>char[]</code>) sonunda mutlaka <code>'\\0'</code> (null terminator) karakteri taşır.",
+        "Modern C++'ta boyut yönetimi ve güvenli kopyalama için <code>std::string</code> ve <code>std::array</code>/<code>std::vector</code> tercih edilir."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "`int a[4] = {5, 10};` şeklinde kısmi başlatma yapıldığında `a[3]` elemanının değeri nedir?",
+          answer: ["0"],
+          placeholder: "Sayı yazın",
+          explanation: "Kısmi başlatmada belirtilmeyen kalan elemanlar C++ tarafından otomatik olarak 0 ile doldurulur."
+        },
+        {
+          type: "text",
+          prompt: "`char s[] = \"KTU\";` dizisi için `sizeof(s)` kaç bayt döner?",
+          answer: ["4"],
+          placeholder: "Bayt sayısı",
+          explanation: "3 karakter ('K','T','U') + 1 sonlandırıcı null karakter ('\\0') = toplam 4 bayt."
+        },
+        {
+          type: "mcq",
+          prompt: "`int a[5]; int b[5];` şeklinde iki ham dizi için `b = a;` yazmak neden derleme hatası verir?",
+          options: [
+            "Diziler yalnızca double türünde kopyalanabilir",
+            "Ham dizi isimleri sabit başlangıç adresi gibi davranır; doğrudan atama ile kopyalanamaz, eleman eleman (döngü ile) kopyalanmalıdır",
+            "b dizisi const tanımlanmıştır",
+            "C++'ta 5 elemanlı dizi tanımlanamaz"
+          ],
+          answer: 1,
+          explanation: "Ham C dizileri doğrudan '=' ile kopyalanamaz; derin kopya için döngü veya std::copy kullanılır."
+        },
+        {
+          type: "mcq",
+          prompt: "`int arr[5]` dizisinde `arr[0]` adresi `0x1000` ise (`sizeof(int) = 4`), `arr[3]` adresi nedir?",
+          options: ["0x1003", "0x1008", "0x100C", "0x1010"],
+          answer: 2,
+          explanation: "0x1000 + 3 * 4 = 0x1000 + 12 = 0x100C."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

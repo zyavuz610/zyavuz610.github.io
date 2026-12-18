@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13. Şablonlar (Templates) ve Komut Satırı Argümanları — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Şablon Tip Örneklemesi ve argc/argv Simülatörü</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="tplType">Şablon Tipi (T)</label>
+          <select id="tplType">
+            <option value="int">int (15 ve 42)</option>
+            <option value="double">double (3.14 ve 2.71)</option>
+            <option value="string">std::string ("Ali" ve "Zeynep")</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="cliInput">Komut Satırı Argümanları (./app ...)</label>
+          <input type="text" id="cliInput" value="./app -v input.txt 42">
+        </div>
+      </div>
+
+      <div class="viz-box" id="tplViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>templates.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const t = document.getElementById("tplType").value;
+      const cli = (document.getElementById("cliInput").value || "./app").trim();
+      const argv = cli.split(/\s+/).filter(Boolean);
+      const argc = argv.length;
+
+      let aLit = "15", bLit = "42", maxRes = "42", cppType = "int";
+      if (t === "double") { aLit = "3.14"; bLit = "2.71"; maxRes = "3.14"; cppType = "double"; }
+      else if (t === "string") { aLit = 'std::string("Ali")'; bLit = 'std::string("Zeynep")'; maxRes = "Zeynep"; cppType = "std::string"; }
+
+      let html = '<div class="split-2">';
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">Derleyici Şablon Örneklemesi (Compile-Time Instantiation)</div><div class="mem-grid">' +
+        '<div class="mem-cell active" style="flex:1;"><div class="mem-name">Üretilen Fonksiyon</div><div class="mem-val" style="font-size:0.9rem;">getMax&lt;' + cppType + '&gt;</div><div class="mem-meta">Sonuç: ' + maxRes + '</div></div>' +
+        '<div class="mem-cell success" style="flex:1;"><div class="mem-name">Üretilen Sınıf</div><div class="mem-val" style="font-size:0.9rem;">Box&lt;' + cppType + '&gt;</div><div class="mem-meta">Çalışma zamanı ek yükü: 0</div></div>' +
+        "</div></div>";
+
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">argc = ' + argc + ' · argv[] Dizisi</div><div class="mem-grid" style="gap:6px;">';
+      argv.forEach((arg, idx) => {
+        html += '<div class="mem-cell ' + (idx === 0 ? "warn" : "active") + '" style="min-width:74px;flex:1;"><div class="mem-name">argv[' + idx + ']</div><div class="mem-val" style="font-size:0.86rem;">"' + CppApp.escapeHtml(arg) + '"</div><div class="mem-meta">' + (idx === 0 ? "Program adı" : "Argüman " + idx) + '</div></div>';
+      });
+      html += "</div></div></div>";
+      document.getElementById("tplViz").innerHTML = html;
+
+      const code =
+        "#include <iostream>\n#include <string>\n\n" +
+        "template <typename T>\n" +
+        "T getMax(const T& a, const T& b) {\n" +
+        "    return (a > b) ? a : b;\n" +
+        "}\n\n" +
+        "template <typename T>\n" +
+        "class Box {\n    T val;\npublic:\n    Box(T v) : val(v) {}\n    T get() const { return val; }\n};\n\n" +
+        "int main(int argc, char* argv[]) {\n" +
+        '    std::cout << "getMax<" << "' + cppType + '" << ">: " << getMax(' + aLit + ", " + bLit + ') << "\\n";\n' +
+        "    Box<" + cppType + "> box(" + aLit + ");\n" +
+        '    std::cout << "Box: " << box.get() << "\\n";\n' +
+        '    std::cout << "argc = " << argc << "\\n";\n' +
+        '    for (int i = 0; i < argc; ++i)\n' +
+        '        std::cout << "  argv[" << i << "] = " << argv[i] << "\\n";\n' +
+        "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = [
+        { type: "out", text: "getMax<" + cppType + ">: " + maxRes },
+        { type: "out", text: "Box: " + (t === "string" ? "Ali" : aLit) },
+        { type: "out", text: "argc = " + argc }
+      ];
+      argv.forEach((arg, i) => con.push({ type: "out", text: "  argv[" + i + "] = " + arg }));
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    ["tplType", "cliInput"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "200_13_templates",
+      summary: [
+        "<code>template &lt;typename T&gt;</code> ile tek bir kod şablonu yazılıp <code>int</code>, <code>double</code>, <code>std::string</code> gibi tüm tiplerle tip-güvenli kullanılabilir.",
+        "Şablonlar çalışma zamanında değil, <strong>derleme zamanında (Compile-Time Instantiation)</strong> gerçek makine koduna dönüştürülür.",
+        "Derleyicinin şablon gövdesini görebilmesi için şablon tanımları genellikle doğrudan <code>.h</code> / <code>.hpp</code> başlık dosyalarına yazılır.",
+        "<code>int main(int argc, char* argv[])</code> içinde <code>argv[0]</code> program adını, <code>argc</code> toplam argüman sayısını tutar."
+      ],
+      quiz: [
+        {
+          type: "mcq",
+          prompt: "C++ şablonları (templates) neden genellikle `.cpp` yerine `.h` başlık dosyasında gövdeleriyle birlikte tanımlanır?",
+          options: [
+            ".cpp dosyaları şablon anahtar kelimesini desteklemez",
+            "Derleyici her çağrılan tip (int, double vb.) için kodu derleme anında üretebilmek adına şablonun tam gövdesini görmelidir",
+            "Sadece daha hızlı çalıştırmak için",
+            "C uyumluluğu zorunlu kıldığı için"
+          ],
+          answer: 1,
+          explanation: "Şablonlar birer kod kalıbıdır; başka bir .cpp dosyasında çağrıldığında derleyici gövdeyi görmezse linker hatası oluşur."
+        },
+        {
+          type: "text",
+          prompt: "Terminalde `./app data.txt 100` komutuyla çalıştırılan bir C++ programında `argc` değeri kaç olur?",
+          answer: ["3"],
+          placeholder: "Sayı yazın",
+          explanation: "argv[0]=\"./app\", argv[1]=\"data.txt\", argv[2]=\"100\" → toplam 3 argüman."
+        },
+        {
+          type: "mcq",
+          prompt: "Fonksiyon şablonunda `getMax(10, 20.5)` çağrısı (tek tip parametresi `T` ile) neden derleme hatası verir?",
+          options: [
+            "double karşılaştırılamaz",
+            "Derleyici T'nin int mi yoksa double mı olacağına otomatik karar veremez (deduction failure); getMax<double>(10, 20.5) gerekir",
+            "10 tamsayısı çok küçüktür",
+            "Şablonlar 2 parametre alamaz"
+          ],
+          answer: 1,
+          explanation: "Şablon tip çıkarımında örtük dönüşüm yapılmaz; iki argüman farklı tipse açıkça <double> belirtilmelidir."
+        },
+        {
+          type: "mcq",
+          prompt: "`template <typename T>` ile `template <class T>` arasındaki fark nedir?",
+          options: [
+            "class T sadece sınıfları kabul eder, int kabul etmez",
+            "Tip parametresi bildiriminde tamamen eşdeğerdir; ikisi de temel tipleri ve sınıfları kabul eder",
+            "typename sadece C++20'de çalışır",
+            "class T daha fazla bellek harcar"
+          ],
+          answer: 1,
+          explanation: "Template parametre listesinde typename ve class tamamen aynı anlama gelir."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

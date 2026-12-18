@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11. Dinamik Bellek, Pointerlar ve Copy Constructor — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Stack/Heap Bellek, Pointer Aritmetiği ve Shallow vs Deep Copy</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="ptrOffset">Pointer Aritmetiği: *(ptr + <strong id="offLbl">1</strong>)</label>
+          <input type="range" id="ptrOffset" min="0" max="3" value="1">
+        </div>
+        <div class="control-group">
+          <label for="copyMode">Kopya Kurucu (Copy Constructor) Modu</label>
+          <select id="copyMode">
+            <option value="deep" selected>Derin Kopyalama (Deep Copy — Güvenli)</option>
+            <option value="shallow">Sığ Kopyalama (Shallow Copy — Double Free!)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Heap &amp; Güvenlik Testleri</label>
+          <label class="control-inline"><input type="checkbox" id="doDelete" checked> delete[] arr; çağır</label>
+          <label class="control-inline"><input type="checkbox" id="nullDeref"> nullptr dereference (*p) dene</label>
+        </div>
+      </div>
+
+      <div class="viz-box" id="memViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>pointers_heap.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / ASan</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    const HEAP_ARR = [10, 20, 30];
+
+    function updateLab() {
+      const off = parseInt(document.getElementById("ptrOffset").value, 10);
+      document.getElementById("offLbl").textContent = off;
+      const copyMode = document.getElementById("copyMode").value;
+      const doDelete = document.getElementById("doDelete").checked;
+      const nullDeref = document.getElementById("nullDeref").checked;
+
+      const isOOB = off >= HEAP_ARR.length;
+      const baseAddr = 0x5000;
+      const targetAddr = "0x" + (baseAddr + off * 4).toString(16).toUpperCase();
+
+      let html = '<div class="split-2">';
+      // Stack Box
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">STACK Belleği (Yerel Değişkenler &amp; İşaretçiler)</div><div class="mem-grid">';
+      html += '<div class="mem-cell active" style="flex:1;"><div class="mem-addr">0x1010</div><div class="mem-name">int* ptr</div><div class="mem-val">0x5000</div><div class="mem-meta">ptr + ' + off + ' → ' + targetAddr + '</div></div>';
+      html += '<div class="mem-cell ' + (copyMode === "shallow" ? "danger" : "success") + '" style="flex:1;"><div class="mem-addr">0x1020</div><div class="mem-name">Box b1 / b2</div><div class="mem-val">' + (copyMode === "shallow" ? "0x6000 / 0x6000" : "0x6000 / 0x7000") + '</div><div class="mem-meta">' + (copyMode === "shallow" ? "Aynı Heap adresi!" : "Bağımsız Heap kopyası") + '</div></div>';
+      if (nullDeref) {
+        html += '<div class="mem-cell danger" style="flex:1;"><div class="mem-addr">0x1030</div><div class="mem-name">int* p</div><div class="mem-val">nullptr (0x0)</div><div class="mem-meta">*p → SEGFAULT!</div></div>';
+      }
+      html += "</div></div>";
+
+      // Heap Box
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">HEAP Belleği (new int[3] — ' + (doDelete ? "Serbest bırakıldı" : "BELLEK SIZINTISI!") + ')</div><div class="mem-grid">';
+      for (let i = 0; i < 4; i++) {
+        const addr = "0x" + (baseAddr + i * 4).toString(16).toUpperCase();
+        const oob = i >= 3;
+        const cls = i === off ? (oob ? "danger" : "heap") : (oob ? "warn" : (doDelete ? "" : "warn"));
+        html += '<div class="mem-cell ' + cls + '" style="min-width:74px;flex:1;"><div class="mem-addr">' + addr + '</div><div class="mem-name">' + (oob ? "OOB" : "arr[" + i + "]") + '</div><div class="mem-val">' + (oob ? "???" : HEAP_ARR[i]) + '</div></div>';
+      }
+      html += "</div></div></div>";
+
+      if (copyMode === "shallow") {
+        html += '<div class="alert alert-danger"><strong>Shallow Copy Tehlikesi:</strong> <code>b2</code>, <code>b1</code> ile aynı Heap adresini (<code>0x6000</code>) tutuyor! <code>b2</code> değişince <code>b1</code> de bozulur; yıkıcılar çalıştığında aynı bellek iki kez silinir (<strong>Double Free Crash</strong>)!</div>';
+      }
+      if (!doDelete) {
+        html += '<div class="alert alert-warn"><strong>Memory Leak:</strong> <code>new int[3]</code> ile ayrılan 12 baytlık Heap bloğu <code>delete[] ptr;</code> çağrılmadığı için sızdı!</div>';
+      }
+      document.getElementById("memViz").innerHTML = html;
+
+      const copyCtor = copyMode === "deep"
+        ? "    Box(const Box& o) : data(new int(*o.data)) {} // Deep Copy\n"
+        : "    // Varsayilan Shallow Copy: data = o.data (Ayni adres!)\n";
+
+      const code =
+        "#include <iostream>\n\n" +
+        "class Box {\npublic:\n    int* data;\n" +
+        "    Box(int v) : data(new int(v)) {}\n" +
+        copyCtor +
+        "    ~Box() { delete data; }\n};\n\n" +
+        "int main() {\n" +
+        "    int* ptr = new int[3]{10, 20, 30};\n" +
+        '    std::cout << "*(ptr + ' + off + ') = " << *(ptr + ' + off + ') << "\\n";' + (isOOB ? " // UB!" : "") + "\n" +
+        (doDelete ? "    delete[] ptr;\n    ptr = nullptr;\n" : "    // delete[] ptr; UNUTULDU -> Memory Leak!\n") +
+        (nullDeref ? "    int* p = nullptr;\n    std::cout << *p << \"\\n\"; // CRASH: nullptr dereference!\n" : "") +
+        "    Box b1(50);\n    Box b2 = b1;\n    *b2.data = 99;\n" +
+        '    std::cout << "b1=" << *b1.data << ", b2=" << *b2.data << "\\n";\n' +
+        "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = [];
+      if (nullDeref) {
+        con.push({ type: "err", text: "Runtime Crash: Segmentation Fault (SIGSEGV) — nullptr (*p) dereference!" });
+      } else {
+        if (isOOB) {
+          con.push({ type: "warn", text: "UB: *(ptr + " + off + ") Heap dizi sınırının dışında (0x" + (baseAddr + off * 4).toString(16).toUpperCase() + ")!" });
+        } else {
+          con.push({ type: "out", text: "*(ptr + " + off + ") = " + HEAP_ARR[off] });
+        }
+        con.push({ type: "out", text: "b1=" + (copyMode === "deep" ? "50" : "99") + ", b2=99" });
+        if (copyMode === "shallow") {
+          con.push({ type: "err", text: "AddressSanitizer: attempting double-free on 0x6000 (~Box() iki kez aynı adresi sildi!)" });
+        }
+        if (!doDelete) {
+          con.push({ type: "warn", text: "LeakSanitizer: 12 bytes leaked in 1 allocation (delete[] ptr eksik!)" });
+        }
+      }
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    ["ptrOffset", "copyMode", "doDelete", "nullDeref"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "200_11_ptrs",
+      summary: [
+        "<code>new</code>/<code>new[]</code> Heap'te dinamik bellek ayırır; eşleşen <code>delete</code>/<code>delete[]</code> unutulursa <strong>Memory Leak</strong> oluşur.",
+        "Pointer aritmetiğinde <code>ptr + 1</code>, adresi 1 bayt değil <code>sizeof(T)</code> bayt ileri taşır.",
+        "<code>nullptr</code> göstericisini <code>*p</code> ile çözmek (dereference) <strong>Segmentation Fault</strong> çökmesine yol açar.",
+        "<strong>Üçler Kuralı (Rule of Three):</strong> Dinamik kaynak yöneten her sınıf <em>Yıkıcı, Kopya Kurucu (Deep Copy) ve Kopya Atama Operatörü</em> tanımlamalıdır."
+      ],
+      quiz: [
+        {
+          type: "mcq",
+          prompt: "`int* arr = new int[10];` ile ayrılan bellek nasıl serbest bırakılmalıdır?",
+          options: ["delete arr;", "delete[] arr;", "free(arr);", "arr = 0;"],
+          answer: 1,
+          explanation: "new[] ile ayrılan dinamik diziler mutlaka delete[] ile serbest bırakılmalıdır."
+        },
+        {
+          type: "mcq",
+          prompt: "Bir sınıf içinde dinamik `int* data` üyesi varken özel Copy Constructor yazılmazsa (Shallow Copy) ne risk doğar?",
+          options: [
+            "Derleme süresi uzar",
+            "İki nesne aynı Heap adresini paylaşır; yıkıcılar çalışınca Double Free çökmesi oluşur",
+            "data otomatik nullptr olur",
+            "Sınıf static üye tanımlayamaz"
+          ],
+          answer: 1,
+          explanation: "Varsayılan sığ kopyalama sadece adresi kopyalar; her iki nesnenin yıkıcısı aynı adresi delete etmeye çalışır."
+        },
+        {
+          type: "text",
+          prompt: "`double* p` göstericisi `0x2000` adresini tutuyorsa (`sizeof(double) = 8`), `p + 2` ifadesinin adresi nedir? (Hex yazın)",
+          answer: ["0x2010"],
+          placeholder: "Örn: 0x2010",
+          explanation: "0x2000 + 2 * 8 = 0x2000 + 16 = 0x2010."
+        },
+        {
+          type: "mcq",
+          prompt: "Üçler Kuralı (Rule of Three) hangi üç özel üye fonksiyonu kapsar?",
+          options: [
+            "Constructor, Getter, Setter",
+            "Destructor, Copy Constructor, Copy Assignment Operator (=)",
+            "operator+, operator-, operator*",
+            "main, new, delete"
+          ],
+          answer: 1,
+          explanation: "Dinamik kaynak yöneten sınıflarda Yıkıcı, Kopya Kurucu ve Kopya Atama Operatörü birlikte tanımlanmalıdır."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.1. Karar Yapıları (if-else, switch, Ternary) — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: if-else Dallanması ve switch Fall-Through</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="scoreRange">Not (0–100): <strong id="scoreValLbl">78</strong></label>
+          <input type="range" id="scoreRange" min="0" max="100" value="78">
+        </div>
+        <div class="control-group">
+          <label for="daySel">switch-case Gün Kodu (1–4)</label>
+          <select id="daySel">
+            <option value="1">1 (Pazartesi)</option>
+            <option value="2" selected>2 (Salı)</option>
+            <option value="3">3 (Çarşamba)</option>
+            <option value="4">4 (Diğer / default)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>switch-case Davranışı</label>
+          <label class="control-inline">
+            <input type="checkbox" id="useBreak" checked> break; ifadelerini kullan
+          </label>
+        </div>
+      </div>
+
+      <div class="viz-box" id="branchViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>branching.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const score = parseInt(document.getElementById("scoreRange").value, 10);
+      document.getElementById("scoreValLbl").textContent = score;
+      const day = parseInt(document.getElementById("daySel").value, 10);
+      const useBreak = document.getElementById("useBreak").checked;
+
+      let letter = "FF";
+      let activeBranch = 3;
+      if (score >= 85) { letter = "AA"; activeBranch = 0; }
+      else if (score >= 70) { letter = "BB"; activeBranch = 1; }
+      else if (score >= 50) { letter = "CC"; activeBranch = 2; }
+
+      const status = score >= 50 ? "Gecti" : "Kaldi";
+
+      // Simulate switch with or without break
+      const switchHits = [];
+      const cases = [
+        { k: 1, text: "Pazartesi" },
+        { k: 2, text: "Sali" },
+        { k: 3, text: "Carsamba" },
+        { k: 4, text: "Diger Gun (default)" }
+      ];
+      let matched = false;
+      for (let i = 0; i < cases.length; i++) {
+        if (!matched && (cases[i].k === day || (day > 3 && i === 3))) {
+          matched = true;
+        }
+        if (matched) {
+          switchHits.push(cases[i].text);
+          if (useBreak) break;
+        }
+      }
+
+      // Visual
+      const branches = [
+        { cond: "score >= 85", res: "AA" },
+        { cond: "score >= 70", res: "BB" },
+        { cond: "score >= 50", res: "CC" },
+        { cond: "else", res: "FF" }
+      ];
+      let html = '<div style="font-weight:700;margin-bottom:8px;">if / else if / else Akışı (score = ' + score + ')</div><div class="mem-grid" style="margin-bottom:14px;">';
+      branches.forEach((b, i) => {
+        html += '<div class="mem-cell ' + (i === activeBranch ? "success" : "") + '" style="flex:1;"><div class="mem-name">' + b.cond + '</div><div class="mem-val">' + b.res + '</div><div class="mem-meta">' + (i === activeBranch ? "✔ Çalıştı" : "Atlandı") + '</div></div>';
+      });
+      html += "</div>";
+
+      html += '<div style="font-weight:700;margin-bottom:8px;">switch (day = ' + day + ') — ' + (useBreak ? "break AÇIK" : "break KAPALI (Fall-Through!)") + '</div><div class="mem-grid">';
+      cases.forEach((c) => {
+        const hit = switchHits.includes(c.text);
+        const cls = hit ? (useBreak ? "active" : "warn") : "";
+        html += '<div class="mem-cell ' + cls + '" style="flex:1;"><div class="mem-name">' + (c.k <= 3 ? "case " + c.k : "default") + '</div><div class="mem-val" style="font-size:0.9rem;">' + c.text + '</div><div class="mem-meta">' + (hit ? "▶ Yürütüldü" : "—") + '</div></div>';
+      });
+      html += "</div>";
+
+      if (!useBreak && switchHits.length > 1) {
+        html += '<div class="alert alert-warn"><strong>Fall-Through Uyarısı:</strong> <code>break;</code> olmadığı için eşleşen case\'den sonraki tüm bloklar da aşağı doğru çalıştırıldı!</div>';
+      }
+      document.getElementById("branchViz").innerHTML = html;
+
+      const br = useBreak ? " break;" : "";
+      const code =
+        "#include <iostream>\n#include <string>\n\n" +
+        "int main() {\n" +
+        "    int score = " + score + ";\n" +
+        "    std::string letter;\n" +
+        "    if (score >= 85)      letter = \"AA\";\n" +
+        "    else if (score >= 70) letter = \"BB\";\n" +
+        "    else if (score >= 50) letter = \"CC\";\n" +
+        "    else                  letter = \"FF\";\n\n" +
+        '    std::string status = (score >= 50) ? "Gecti" : "Kaldi";\n' +
+        '    std::cout << "Harf: " << letter << " (" << status << ")\\n";\n\n' +
+        "    int day = " + day + ";\n" +
+        "    switch (day) {\n" +
+        '        case 1: std::cout << "Pazartesi\\n";' + br + "\n" +
+        '        case 2: std::cout << "Sali\\n";' + br + "\n" +
+        '        case 3: std::cout << "Carsamba\\n";' + br + "\n" +
+        '        default: std::cout << "Diger Gun (default)\\n";\n' +
+        "    }\n" +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = [{ type: "out", text: "Harf: " + letter + " (" + status + ")" }];
+      switchHits.forEach((h) => con.push({ type: "out", text: h }));
+      if (!useBreak && switchHits.length > 1) {
+        con.push({ type: "warn", text: "Uyarı: break eksikliği nedeniyle " + switchHits.length + " case bloğu peş peşe çalıştı (fall-through)." });
+      }
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    ["scoreRange", "daySel", "useBreak"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_2_1_ifelse",
+      summary: [
+        "<code>if / else if / else</code> zincirinde ilk doğru koşul çalışır ve kalan dallar atlanır.",
+        "<code>switch-case</code> tamsayı/<code>char</code>/<code>enum</code> tiplerinde çalışır; <code>break;</code> unutulursa <strong>fall-through</strong> oluşur.",
+        "Koşul operatörü <code>(koşul) ? doğruDeğer : yanlışDeğer</code> tek satırda değer seçimi yapar.",
+        "Mantıksal <code>&amp;&amp;</code> ve <code>||</code> operatörleri kısa devre (short-circuit) değerlendirmesi uygular."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "Aşağıdaki kodda `break;` unutulmuştur. Konsol çıktısı ne olur?",
+          code: "int x = 2;\nswitch (x) {\n    case 1: std::cout << \"A\";\n    case 2: std::cout << \"B\";\n    case 3: std::cout << \"C\";\n}",
+          answer: ["BC"],
+          placeholder: "Örn: B veya BC",
+          explanation: "case 2 eşleşir, break olmadığı için case 3'e düşerek (fall-through) BC yazdırır."
+        },
+        {
+          type: "text",
+          prompt: "Aşağıdaki ternary ifadesi ekrana ne yazar?",
+          code: "int a = 8, b = 12;\nstd::cout << ((a > b) ? a : b);",
+          answer: ["12"],
+          placeholder: "Sayı yazın",
+          explanation: "8 > 12 false olduğu için ':' sonrası değer olan b (12) seçilir."
+        },
+        {
+          type: "mcq",
+          prompt: "C++'ta `switch` ifadesinin koşulunda aşağıdaki tiplerden hangisi KULLANILAMAZ?",
+          options: ["int", "char", "std::string", "enum"],
+          answer: 2,
+          explanation: "C++ switch yapısı yalnızca tamsayı ve numaralandırma (integral/enum) tiplerini kabul eder; std::string desteklemez."
+        },
+        {
+          type: "mcq",
+          prompt: "`if (x = 5)` yazıldığında (`==` yerine `=` kullanıldığında) C++'ta ne olur?",
+          options: [
+            "x'in 5'e eşit olup olmadığını kontrol eder",
+            "x'e 5 atanır ve 5 sıfırdan farklı olduğu için koşul her zaman true olur",
+            "Her zaman false döner",
+            "Program çalışma zamanında çöker"
+          ],
+          answer: 1,
+          explanation: "Tek '=' atama operatörüdür; atama sonucu 5 (sıfır dışı -> true) döndüğü için mantıksal hata oluşturur."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

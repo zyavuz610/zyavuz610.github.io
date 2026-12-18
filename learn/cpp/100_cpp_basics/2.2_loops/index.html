@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.2. Döngüler (for, while, do-while) — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Döngü Simülatörü ve Adım Adım İzleme Tablosu</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="loopType">Döngü Türü</label>
+          <select id="loopType">
+            <option value="for">for döngüsü</option>
+            <option value="while">while döngüsü</option>
+            <option value="do-while">do-while döngüsü</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="startVal">Başlangıç (i)</label>
+          <input type="number" id="startVal" value="1">
+        </div>
+        <div class="control-group">
+          <label for="condOp">Koşul Operatörü</label>
+          <select id="condOp">
+            <option value="<">&lt;</option>
+            <option value="<=" selected>&lt;=</option>
+            <option value=">">&gt;</option>
+            <option value=">=">&gt;=</option>
+            <option value="!=">!=</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="endVal">Bitiş Sınırı</label>
+          <input type="number" id="endVal" value="6">
+        </div>
+        <div class="control-group">
+          <label for="stepVal">Artış / Azalış (step)</label>
+          <input type="number" id="stepVal" value="1">
+        </div>
+        <div class="control-group">
+          <label for="ctrlAction">Gövde Kontrolü (break / continue)</label>
+          <select id="ctrlAction">
+            <option value="none">Yok (Normal Toplama)</option>
+            <option value="continue_even">Çift sayıları atla (continue)</option>
+            <option value="break_4">i == 4 olunca çık (break)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="viz-box" id="traceViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>loops.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / warning</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function evalCond(i, op, end) {
+      if (op === "<") return i < end;
+      if (op === "<=") return i <= end;
+      if (op === ">") return i > end;
+      if (op === ">=") return i >= end;
+      return i !== end;
+    }
+
+    function updateLab() {
+      const loopType = document.getElementById("loopType").value;
+      const start = parseInt(document.getElementById("startVal").value, 10) || 0;
+      const op = document.getElementById("condOp").value;
+      const end = parseInt(document.getElementById("endVal").value, 10) || 0;
+      const step = parseInt(document.getElementById("stepVal").value, 10);
+      const safeStep = isNaN(step) ? 1 : step;
+      const ctrl = document.getElementById("ctrlAction").value;
+
+      const MAX_ITER = 25;
+      const rows = [];
+      const printed = [];
+      let sum = 0;
+      let infiniteHit = false;
+
+      let i = start;
+      let iter = 0;
+
+      if (loopType === "do-while") {
+        do {
+          iter++;
+          if (iter > MAX_ITER) { infiniteHit = true; break; }
+          let action = "Toplandı";
+          let rowCls = "";
+          if (ctrl === "break_4" && i === 4) {
+            action = "break → Döngüden çıkıldı";
+            rowCls = "row-break";
+            rows.push({ iter, i, cond: "— (gövde önce)", action, sum, rowCls });
+            break;
+          }
+          if (ctrl === "continue_even" && i % 2 === 0) {
+            action = "continue → Atlandı";
+            rowCls = "row-continue";
+          } else {
+            sum += i;
+            printed.push(i);
+          }
+          const nextI = i + safeStep;
+          const nextCond = evalCond(nextI, op, end);
+          rows.push({ iter, i, cond: "sonraki (" + nextI + " " + op + " " + end + ") = " + nextCond, action, sum, rowCls });
+          i = nextI;
+        } while (evalCond(i, op, end));
+      } else {
+        while (evalCond(i, op, end)) {
+          iter++;
+          if (iter > MAX_ITER) { infiniteHit = true; break; }
+          let action = "Toplandı";
+          let rowCls = "";
+          if (ctrl === "break_4" && i === 4) {
+            action = "break → Döngüden çıkıldı";
+            rowCls = "row-break";
+            rows.push({ iter, i, cond: i + " " + op + " " + end + " (true)", action, sum, rowCls });
+            break;
+          }
+          if (ctrl === "continue_even" && i % 2 === 0) {
+            action = "continue → Atlandı";
+            rowCls = "row-continue";
+          } else {
+            sum += i;
+            printed.push(i);
+          }
+          rows.push({ iter, i, cond: i + " " + op + " " + end + " (true)", action, sum, rowCls });
+          i += safeStep;
+        }
+      }
+
+      // Render trace table
+      let html = "";
+      if (rows.length === 0) {
+        html += '<div class="alert alert-info">Koşul başlangıçta <code>false</code> olduğu için döngü gövdesi <strong>0 kez</strong> çalıştı. (<code>do-while</code> seçerek farkı görebilirsiniz!)</div>';
+      } else {
+        html += '<table class="trace-table"><thead><tr><th>Adım</th><th>i Değeri</th><th>Koşul Durumu</th><th>Gövde İşlemi</th><th>sum</th></tr></thead><tbody>';
+        rows.forEach((r) => {
+          html += '<tr class="' + r.rowCls + '"><td>' + r.iter + '</td><td>' + r.i + '</td><td>' + CppApp.escapeHtml(r.cond) + '</td><td>' + r.action + '</td><td><strong>' + r.sum + '</strong></td></tr>';
+        });
+        html += "</tbody></table>";
+      }
+      if (infiniteHit) {
+        html += '<div class="alert alert-danger"><strong>Sonsuz Döngü Koruması Devreye Girdi!</strong> Döngü ' + MAX_ITER + ' adımı aştığı için güvenlik amacıyla durduruldu. Artış yönünü veya koşulu kontrol edin.</div>';
+      }
+      document.getElementById("traceViz").innerHTML = html;
+
+      // Build clean C++ code
+      const stepCode = safeStep >= 0 ? ("i += " + safeStep) : ("i -= " + Math.abs(safeStep));
+      let bodyCtrl = "";
+      if (ctrl === "continue_even") bodyCtrl = "        if (i % 2 == 0) continue;\n";
+      if (ctrl === "break_4") bodyCtrl = "        if (i == 4) break;\n";
+
+      let loopCode = "";
+      if (loopType === "for") {
+        loopCode =
+          "    for (int i = " + start + "; i " + op + " " + end + "; " + stepCode + ") {\n" +
+          bodyCtrl +
+          "        sum += i;\n" +
+          '        std::cout << i << " ";\n' +
+          "    }";
+      } else if (loopType === "while") {
+        const incBeforeCont = ctrl === "continue_even"
+          ? "        if (i % 2 == 0) { " + stepCode + "; continue; }\n"
+          : bodyCtrl;
+        loopCode =
+          "    int i = " + start + ";\n" +
+          "    while (i " + op + " " + end + ") {\n" +
+          incBeforeCont +
+          "        sum += i;\n" +
+          '        std::cout << i << " ";\n' +
+          "        " + stepCode + ";\n" +
+          "    }";
+      } else {
+        const incBeforeCont = ctrl === "continue_even"
+          ? "        if (i % 2 == 0) { " + stepCode + "; continue; }\n"
+          : bodyCtrl;
+        loopCode =
+          "    int i = " + start + ";\n" +
+          "    do {\n" +
+          incBeforeCont +
+          "        sum += i;\n" +
+          '        std::cout << i << " ";\n' +
+          "        " + stepCode + ";\n" +
+          "    } while (i " + op + " " + end + ");";
+      }
+
+      const code =
+        "#include <iostream>\n\n" +
+        "int main() {\n" +
+        "    int sum = 0;\n" +
+        loopCode + "\n" +
+        '    std::cout << "\\nToplam: " << sum << "\\n";\n' +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = [];
+      if (printed.length > 0) con.push({ type: "out", text: printed.join(" ") });
+      con.push({ type: "out", text: "Toplam: " + sum });
+      if (infiniteHit) {
+        con.push({ type: "warn", text: "Uyarı: Sonsuz döngü tespit edildi ve 25. adımda kesildi." });
+      }
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    ["loopType", "startVal", "condOp", "endVal", "stepVal", "ctrlAction"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_2_2_loops",
+      summary: [
+        "<code>for</code> tekrar sayısı bilindiğinde, <code>while</code> koşula bağlı tekrarlarda tercih edilir.",
+        "<code>do-while</code> koşulu sonda kontrol ettiği için gövdeyi koşul <code>false</code> olsa bile <strong>en az 1 kez</strong> çalıştırır.",
+        "<code>break</code> döngüyü tamamen sonlandırır; <code>continue</code> sadece mevcut adımı atlayıp sonraki iterasyona geçer.",
+        "Artış yönü koşulla uyumsuzsa (örn. <code>i = 1; i &lt;= 5; i--</code>) sonsuz döngü oluşur."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "Aşağıdaki kodun çıktısı nedir?",
+          code: "int i = 10;\ndo {\n    std::cout << i;\n    i++;\n} while (i < 5);",
+          answer: ["10"],
+          placeholder: "Çıktıyı yazın",
+          explanation: "do-while önce gövdeyi çalıştırır (10 yazar, i=11 olur), sonra i < 5 koşulu false olduğu için durur."
+        },
+        {
+          type: "text",
+          prompt: "Aşağıdaki döngünün ekrana yazdırdığı sayıları boşlukla ayırarak yazın:",
+          code: "for (int i = 1; i <= 5; ++i) {\n    if (i == 3) continue;\n    if (i == 5) break;\n    std::cout << i << \" \";\n}",
+          answer: ["1 2 4"],
+          placeholder: "Örn: 1 2 4",
+          explanation: "i=1 ve 2 yazılır; i=3 continue ile atlanır; i=4 yazılır; i=5'te break döngüyü sonlandırır."
+        },
+        {
+          type: "mcq",
+          prompt: "`while` döngüsünde `continue` kullanırken en sık yapılan hata nedir?",
+          options: [
+            "Döngü sayacının artırılmasını continue'dan sonraya bırakıp sonsuz döngüye girmek",
+            "break yerine return kullanmak",
+            "int yerine double sayaç kullanmak",
+            "cout içinde endl kullanmak"
+          ],
+          answer: 0,
+          explanation: "while döngüsünde sayaç artışı continue'dan sonra kalırsa sayaç hiç değişmez ve sonsuz döngü oluşur."
+        },
+        {
+          type: "mcq",
+          prompt: "Aşağıdaki döngü kaç kez çalışır? `for (int i = 0; i < 10; i += 2)`",
+          options: ["4", "5", "6", "10"],
+          answer: 1,
+          explanation: "i sırasıyla 0, 2, 4, 6, 8 değerlerini alır; toplam 5 iterasyon çalışır."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

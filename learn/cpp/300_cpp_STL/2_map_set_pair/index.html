@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2. İlişkisel Kapsayıcılar (std::map, std::set, std::pair) — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Sıralı std::map&lt;int, string&gt; ve Tekil std::set&lt;int&gt;</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="keyIn">Anahtar / Plaka (int)</label>
+          <input type="number" id="keyIn" value="61">
+        </div>
+        <div class="control-group">
+          <label for="cityIn">Değer / Şehir (string)</label>
+          <input type="text" id="cityIn" value="Trabzon">
+        </div>
+        <div class="control-group">
+          <label>İşlemler</label>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ map[key]=val &amp; set.insert</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnFind">🔍 find(key)</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnErase">✕ erase(key)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-box" id="mapViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>map_set.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    let plateMap = new Map([[6, "Ankara"], [34, "Istanbul"], [35, "Izmir"]]);
+    let highlightKey = null;
+    let statusMsg = "Elemanlar anahtara (Key) göre otomatik artan sırada tutulur.";
+
+    function sortedEntries() {
+      return Array.from(plateMap.entries()).sort((a, b) => a[0] - b[0]);
+    }
+
+    function updateLab() {
+      const entries = sortedEntries();
+
+      let html = '<div class="split-2">';
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">std::map&lt;int, std::string&gt; (Otomatik Sıralı Key → Value)</div><div class="mem-grid">';
+      entries.forEach(([k, v]) => {
+        const cls = k === highlightKey ? "success" : "active";
+        html += '<div class="mem-cell ' + cls + '" style="flex:1;min-width:110px;"><div class="mem-addr">first (Key)</div><div class="mem-name">' + k + '</div><div class="mem-val" style="font-size:0.95rem;">"' + CppApp.escapeHtml(v) + '"</div><div class="mem-meta">second (Value)</div></div>';
+      });
+      html += "</div></div>";
+
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">std::set&lt;int&gt; (Sıralı &amp; Tekil Elemanlar)</div><div class="mem-grid">';
+      entries.forEach(([k]) => {
+        html += '<div class="mem-cell ' + (k === highlightKey ? "success" : "heap") + '" style="min-width:64px;"><div class="mem-val">' + k + '</div><div class="mem-meta">Tekil</div></div>';
+      });
+      html += "</div></div></div>";
+      html += '<div class="alert alert-info"><strong>Durum:</strong> ' + statusMsg + "</div>";
+      document.getElementById("mapViz").innerHTML = html;
+
+      const mapLines = entries.map(([k, v]) => '    plates[' + k + '] = "' + v.replace(/"/g, '\\"') + '";').join("\n");
+      const setInit = entries.map(([k]) => k).join(", ");
+      const searchKey = parseInt(document.getElementById("keyIn").value, 10) || 61;
+
+      const code =
+        "#include <iostream>\n#include <map>\n#include <set>\n#include <string>\n\n" +
+        "int main() {\n" +
+        "    std::map<int, std::string> plates;\n" +
+        mapLines + "\n\n" +
+        "    for (const auto& [code, city] : plates)\n" +
+        '        std::cout << code << " -> " << city << "\\n";\n\n' +
+        "    std::set<int> uniqueCodes = {" + setInit + "};\n" +
+        '    std::cout << "set.size() = " << uniqueCodes.size() << "\\n";\n' +
+        "    auto it = plates.find(" + searchKey + ");\n" +
+        '    std::cout << "find(' + searchKey + '): " << (it != plates.end() ? it->second : "Bulunamadi") << "\\n";\n' +
+        "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = entries.map(([k, v]) => ({ type: "out", text: k + " -> " + v }));
+      con.push({ type: "out", text: "set.size() = " + entries.length });
+      con.push({ type: "out", text: "find(" + searchKey + "): " + (plateMap.has(searchKey) ? plateMap.get(searchKey) : "Bulunamadi") });
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    document.getElementById("btnAdd").addEventListener("click", function () {
+      const k = parseInt(document.getElementById("keyIn").value, 10);
+      const v = (document.getElementById("cityIn").value || "Sehir").trim();
+      if (isNaN(k)) return;
+      const existed = plateMap.has(k);
+      plateMap.set(k, v);
+      highlightKey = k;
+      statusMsg = existed
+        ? "Anahtar " + k + " zaten vardı → map değeri güncellendi, set boyutu değişmedi (tekrar yok!)."
+        : "Anahtar " + k + " eklendi ve sıralı konumuna yerleştirildi.";
+      updateLab();
+    });
+
+    document.getElementById("btnFind").addEventListener("click", function () {
+      const k = parseInt(document.getElementById("keyIn").value, 10);
+      highlightKey = plateMap.has(k) ? k : null;
+      statusMsg = plateMap.has(k)
+        ? "find(" + k + ") bulundu! O(log N) sürede erişildi → " + plateMap.get(k)
+        : "find(" + k + ") == plates.end() (Bulunamadı).";
+      updateLab();
+    });
+
+    document.getElementById("btnErase").addEventListener("click", function () {
+      const k = parseInt(document.getElementById("keyIn").value, 10);
+      if (plateMap.delete(k)) {
+        highlightKey = null;
+        statusMsg = k + " anahtarı map ve set'ten silindi.";
+      } else {
+        statusMsg = k + " anahtarı bulunamadığı için silinemedi.";
+      }
+      updateLab();
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "300_2_mapset",
+      summary: [
+        "<code>std::map&lt;K, V&gt;</code> benzersiz anahtarları <strong>otomatik sıralı</strong> (Red-Black Tree) tutar; ekleme ve arama <strong>O(log N)</strong>'dir.",
+        "<code>std::set&lt;T&gt;</code> aynı elemandan yalnızca <strong>bir adet</strong> barındırır ve elemanları sıralı tutar.",
+        "<code>std::pair&lt;T1, T2&gt;</code> iki değeri (<code>.first</code>, <code>.second</code>) tek nesnede birleştirir; <code>std::map</code> elemanları birer <code>pair</code>'dir.",
+        "<code>map.find(k)</code> anahtar yoksa <code>map.end()</code> döner; oysa <code>map[k]</code> anahtar yoksa varsayılan değerle yeni kayıt ekler!"
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "Aşağıdaki `std::set` kodunun çıktısı nedir?",
+          code: "std::set<int> s = {30, 10, 20, 10, 30};\nstd::cout << s.size();",
+          answer: ["3"],
+          placeholder: "Sayı yazın",
+          explanation: "std::set tekrar eden elemanları saklamaz; yalnızca {10, 20, 30} tutulur (size = 3)."
+        },
+        {
+          type: "mcq",
+          prompt: "`std::map` içerisinde bir anahtarın var olup olmadığını yeni eleman EKLEMEDEN kontrol etmek için hangisi kullanılmalıdır?",
+          options: ["m[key]", "m.find(key) != m.end()", "m.push_back(key)", "m.sort()"],
+          answer: 1,
+          explanation: "m[key] anahtar yoksa onu otomatik ekler; varlık kontrolü için find() veya count() kullanılmalıdır."
+        },
+        {
+          type: "mcq",
+          prompt: "`std::map<int, std::string>` üzerinde bir iteratör `it` ile dolaşırken değere (Value) nasıl erişilir?",
+          options: ["it->key", "it->first", "it->second", "it.value()"],
+          answer: 2,
+          explanation: "std::map öğeleri std::pair<const Key, Value> türündedir: it->first anahtar, it->second değerdir."
+        },
+        {
+          type: "mcq",
+          prompt: "`std::map` ve `std::set` kapsayıcılarında arama/ekleme işlemlerinin zaman karmaşıklığı nedir?",
+          options: ["O(1)", "O(log N)", "O(N)", "O(N^2)"],
+          answer: 1,
+          explanation: "Dengeli ikili arama ağacı (Red-Black Tree) kullandıkları için arama/ekleme/silme O(log N) sürer."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

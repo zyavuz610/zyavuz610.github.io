@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7. Sınıflar, Kapsülleme ve Ctor/Dtor Sırası — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Kapsülleme ve Yapıcı / Yıkıcı (Ctor/Dtor) Çağrılma Sırası</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label>Kapsam Senaryosu</label>
+          <label class="control-inline"><input type="checkbox" id="hasGlobal" checked> Global Nesne (G)</label>
+          <label class="control-inline"><input type="checkbox" id="hasInner" checked> İç Blok { } Nesnesi (B)</label>
+          <label class="control-inline"><input type="checkbox" id="hasStatic" checked> static Yerel Nesne (S)</label>
+        </div>
+        <div class="control-group">
+          <label>Dinamik Bellek (Heap)</label>
+          <label class="control-inline"><input type="checkbox" id="hasDyn" checked> new Box("D") oluştur</label>
+          <label class="control-inline"><input type="checkbox" id="callDel" checked> delete d; çağır</label>
+        </div>
+        <div class="control-group">
+          <label>Kapsülleme (Encapsulation) Testi</label>
+          <label class="control-inline"><input type="checkbox" id="privErr"> private üyeye dışarıdan eriş</label>
+        </div>
+      </div>
+
+      <div class="viz-box" id="lifeViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>ctor_dtor_order.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / stderr</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const hasGlobal = document.getElementById("hasGlobal").checked;
+      const hasInner = document.getElementById("hasInner").checked;
+      const hasStatic = document.getElementById("hasStatic").checked;
+      const hasDyn = document.getElementById("hasDyn").checked;
+      const callDel = document.getElementById("callDel").checked;
+      const privErr = document.getElementById("privErr").checked;
+
+      const events = [];
+      if (hasGlobal) events.push({ kind: "ctor", name: "G", scope: "Global (main öncesi)" });
+      events.push({ kind: "info", name: "--- main() başladı ---", scope: "Stack" });
+      events.push({ kind: "ctor", name: "M", scope: "main() yerel" });
+      if (hasInner) {
+        events.push({ kind: "ctor", name: "B", scope: "İç Blok { ... }" });
+        events.push({ kind: "dtor", name: "B", scope: "İç Blok '}' çıkışında!" });
+      }
+      if (hasStatic) {
+        events.push({ kind: "ctor", name: "S", scope: "static yerel (program sonuna kadar yaşar)" });
+      }
+      if (hasDyn) {
+        events.push({ kind: "ctor", name: "D", scope: "Heap (new ile)" });
+        if (callDel) events.push({ kind: "dtor", name: "D", scope: "Heap (delete ile manuel)" });
+      }
+      events.push({ kind: "info", name: "--- main() bitiyor ---", scope: "LIFO Yıkım" });
+      events.push({ kind: "dtor", name: "M", scope: "main() yerel" });
+      if (hasStatic) events.push({ kind: "dtor", name: "S", scope: "Program sonu (statik)" });
+      if (hasGlobal) events.push({ kind: "dtor", name: "G", scope: "Program sonu (global)" });
+
+      // Visual timeline
+      let html = '<table class="trace-table"><thead><tr><th>Sıra</th><th>Olay</th><th>Nesne</th><th>Kapsam / Zamanlama</th></tr></thead><tbody>';
+      let step = 0;
+      events.forEach((e) => {
+        if (e.kind === "info") {
+          html += '<tr class="row-active"><td colspan="4" style="text-align:center;font-weight:700;">' + e.name + "</td></tr>";
+        } else {
+          step++;
+          const badge = e.kind === "ctor" ? "[+] Ctor" : "[-] Dtor";
+          const cls = e.kind === "ctor" ? "" : "row-continue";
+          html += '<tr class="' + cls + '"><td>' + step + '</td><td><strong>' + badge + '</strong></td><td>' + e.name + '</td><td>' + e.scope + "</td></tr>";
+        }
+      });
+      html += "</tbody></table>";
+      if (hasDyn && !callDel) {
+        html += '<div class="alert alert-danger"><strong>Bellek Sızıntısı (Memory Leak):</strong> <code>new Box("D")</code> için <code>delete d;</code> çağrılmadığı için <strong>~Box("D") hiç çalışmadı!</strong></div>';
+      }
+      document.getElementById("lifeViz").innerHTML = html;
+
+      // Code
+      let code =
+        "#include <iostream>\n#include <string>\n\n" +
+        "class Box {\n" +
+        "private:\n" +
+        "    std::string id;\n" +
+        "public:\n" +
+        '    Box(std::string name) : id(name) { std::cout << "[+] Ctor: " << id << "\\n"; }\n' +
+        '    ~Box() { std::cout << "[-] Dtor: " << id << "\\n"; }\n' +
+        "};\n\n";
+
+      if (hasGlobal) code += 'Box g("G"); // Global nesne\n\n';
+      code += "int main() {\n";
+      code += '    Box m("M");\n';
+      if (privErr) code += '    m.id = "X"; // HATA: id private!\n';
+      if (hasInner) code += '    {\n        Box b("B"); // Ic blok\n    } // b burada yikilir\n';
+      if (hasStatic) code += '    static Box s("S"); // Program sonuna kadar yasar\n';
+      if (hasDyn) {
+        code += '    Box* d = new Box("D");\n';
+        if (callDel) code += "    delete d;\n";
+        else code += "    // delete d; UNUTULDU -> ~Box(\"D\") cagrilmaz!\n";
+      }
+      code += "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      if (privErr) {
+        CppApp.renderConsole("consoleOut", [
+          { type: "err", text: "ctor_dtor_order.cpp: error: 'std::string Box::id' is private within this context" },
+          { type: "info", text: "Kapsülleme (Encapsulation): private üyelere yalnızca sınıf içi metotlarla (getter/setter) erişilebilir." }
+        ]);
+      } else {
+        const con = [];
+        events.forEach((e) => {
+          if (e.kind === "ctor") con.push({ type: "out", text: "[+] Ctor: " + e.name });
+          else if (e.kind === "dtor") con.push({ type: "out", text: "[-] Dtor: " + e.name });
+        });
+        if (hasDyn && !callDel) {
+          con.push({ type: "warn", text: "Uyarı: Dinamik nesne 'D' serbest bırakılmadı (Memory Leak / ~Box çağrılmadı)." });
+        }
+        CppApp.renderConsole("consoleOut", con);
+      }
+    }
+
+    ["hasGlobal", "hasInner", "hasStatic", "hasDyn", "callDel", "privErr"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "200_07_classes",
+      summary: [
+        "<code>class</code> üyeleri varsayılan olarak <code>private</code>'tır; kontrollü erişim için <code>public</code> metotlar (getter/setter) kullanılır.",
+        "Aynı blokta oluşturulan yerel nesneler <strong>LIFO (Son Giren İlk Çıkar)</strong> sırasıyla ters sırada yıkılır.",
+        "Global nesneler <code>main()</code> öncesi kurulur ve program bitiminde en son yıkılır; <code>static</code> yerel nesneler blok bitiminde yıkılmaz.",
+        "<code>new</code> ile Heap'te oluşturulan nesnelerin yıkıcısı yalnızca <code>delete</code> çağrıldığında çalışır."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "Aşağıdaki kodda Ctor (+) ve Dtor (-) harf sırası ne olur? (Örn: +A +B -B -A)",
+          code: "int main() {\n    Box a(\"A\");\n    { Box b(\"B\"); }\n    Box c(\"C\");\n}",
+          answer: ["+A +B -B +C -C -A"],
+          placeholder: "Örn: +A +B -B +C -C -A",
+          explanation: "a kurulur (+A), iç blokta b kurulup hemen yıkılır (+B -B), c kurulur (+C), main bitince LIFO ile -C -A yıkılır."
+        },
+        {
+          type: "mcq",
+          prompt: "`new` ile Heap'te oluşturulan bir nesne için `delete` çağrılmazsa ne olur?",
+          options: [
+            "main() bitince yıkıcısı otomatik çağrılır",
+            "Yıkıcı (destructor) hiç çalışmaz ve bellek sızıntısı (memory leak) oluşur",
+            "Derleme hatası verir",
+            "Global nesnelerden önce yıkılır"
+          ],
+          answer: 1,
+          explanation: "Heap nesnelerinin ömrü programcının kontrolündedir; delete çağrılmazsa destructor çalışmaz."
+        },
+        {
+          type: "mcq",
+          prompt: "Bir sınıfta `const` üye değişken veya referans üye varsa kurucuda nasıl başlatılmalıdır?",
+          options: [
+            "Kurucu gövdesi içinde '=' ile",
+            "Üye Başlatma Listesi (Member Initializer List — ': x(val)') ile",
+            "Yıkıcı (destructor) içinde",
+            "main() fonksiyonu içinde"
+          ],
+          answer: 1,
+          explanation: "const ve referans üyeler yalnızca Member Initializer List ile ilk değer alabilir."
+        },
+        {
+          type: "mcq",
+          prompt: "Yıkıcı (Destructor) metotlarla ilgili hangisi YANLIŞTIR?",
+          options: [
+            "İsmi sınıf adının başına '~' konularak yazılır",
+            "Geri dönüş tipi (void dahil) yazılmaz",
+            "Parametre alarak aşırı yüklenebilir (overload edilebilir)",
+            "Sınıf başına yalnızca bir tane bulunabilir"
+          ],
+          answer: 2,
+          explanation: "Yıkıcılar parametre alamaz ve aşırı yüklenemez."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

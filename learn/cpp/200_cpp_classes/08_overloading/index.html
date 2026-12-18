@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8. Aşırı Yükleme ve this Göstericisi — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Overload Resolution, this Zincirleme ve Operatörler</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="argSel">Overload Çağrı Argümanı: print(arg)</label>
+          <select id="argSel">
+            <option value="int">42 (int → Exact Match)</option>
+            <option value="double">3.14 (double → Exact Match)</option>
+            <option value="char">'A' (char → int Promotion)</option>
+            <option value="ambig">Ambiguous: f(long) vs f(double) ile 5</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="chainRet">this Zincirleme Dönüş Tipi</label>
+          <select id="chainRet">
+            <option value="ref">Counter&amp; (Referans — Doğru)</option>
+            <option value="val">Counter (Değer/Kopya — Tuzak!)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="opSel">Karmaşık Sayı Operatörü (2+3i ve 1+4i)</label>
+          <select id="opSel">
+            <option value="add">c1 + c2 (Üye operator+)</option>
+            <option value="friend">5.0 + c1 (friend operator+)</option>
+            <option value="preinc">++c1 (Ön Artırma)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="viz-box" id="ovViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>overloading.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / stderr</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const arg = document.getElementById("argSel").value;
+      const chainRet = document.getElementById("chainRet").value;
+      const op = document.getElementById("opSel").value;
+
+      const isAmbig = arg === "ambig";
+      const isRef = chainRet === "ref";
+      const finalCounter = isRef ? 35 : 15;
+
+      let ovDesc = "";
+      let ovOut = "";
+      if (arg === "int") { ovDesc = "print(int) — Seviye 1: Tam Eşleşme (Exact Match)"; ovOut = "[int] 42"; }
+      else if (arg === "double") { ovDesc = "print(double) — Seviye 1: Tam Eşleşme"; ovOut = "[double] 3.14"; }
+      else if (arg === "char") { ovDesc = "print(int) — Seviye 2: Integral Promotion ('A' → 65)"; ovOut = "[int] 65"; }
+      else { ovDesc = "BELİRSİZLİK (Ambiguity): int→long ve int→double aynı önceliktedir!"; }
+
+      let opResult = "";
+      if (op === "add") opResult = "3 + 7i (c1.operator+(c2))";
+      else if (op === "friend") opResult = "7 + 3i (friend operator+(5.0, c1))";
+      else opResult = "3 + 3i (++c1 gerçek kısmı 1 artırdı)";
+
+      let html = '<div class="mem-grid">';
+      html += '<div class="mem-cell ' + (isAmbig ? "danger" : "active") + '" style="flex:1;"><div class="mem-name">Overload Resolution</div><div class="mem-val" style="font-size:0.9rem;">' + ovDesc + '</div></div>';
+      html += '<div class="mem-cell ' + (isRef ? "success" : "warn") + '" style="flex:1;"><div class="mem-name">c.add(5).add(20) Sonucu</div><div class="mem-val">' + finalCounter + '</div><div class="mem-meta">' + (isRef ? "Asıl nesne güncellendi (10+5+20=35)" : "2. çağrı geçici kopyada çalıştı! Asıl c=15 kaldı") + '</div></div>';
+      html += '<div class="mem-cell active" style="flex:1;"><div class="mem-name">Operatör Sonucu</div><div class="mem-val" style="font-size:0.92rem;">' + opResult + '</div></div>';
+      html += "</div>";
+      document.getElementById("ovViz").innerHTML = html;
+
+      const retType = isRef ? "Counter&" : "Counter";
+      const callLine = arg === "int" ? "print(42);" : arg === "double" ? "print(3.14);" : arg === "char" ? "print('A');" : "ambig(5); // HATA: ambiguous!";
+      const opCall = op === "add" ? "Complex r = c1 + c2;" : op === "friend" ? "Complex r = 5.0 + c1;" : "Complex r = ++c1;";
+
+      const code =
+        "#include <iostream>\n\n" +
+        'void print(int x)    { std::cout << "[int] " << x << "\\n"; }\n' +
+        'void print(double x) { std::cout << "[double] " << x << "\\n"; }\n' +
+        (isAmbig ? "void ambig(long x) {} void ambig(double x) {}\n" : "") + "\n" +
+        "class Counter {\n    int val;\npublic:\n    Counter(int v) : val(v) {}\n" +
+        "    " + retType + " add(int x) { this->val += x; return *this; }\n" +
+        "    int get() const { return val; }\n};\n\n" +
+        "class Complex {\n    double r, i;\npublic:\n    Complex(double r, double i) : r(r), i(i) {}\n" +
+        "    Complex operator+(const Complex& o) const { return {r + o.r, i + o.i}; }\n" +
+        "    Complex& operator++() { ++r; return *this; }\n" +
+        "    friend Complex operator+(double s, const Complex& c) { return {s + c.r, c.i}; }\n" +
+        '    void show() const { std::cout << r << " + " << i << "i\\n"; }\n};\n\n' +
+        "int main() {\n" +
+        "    " + callLine + "\n" +
+        "    Counter c(10); c.add(5).add(20);\n" +
+        '    std::cout << "Counter: " << c.get() << "\\n";\n' +
+        "    Complex c1(2, 3), c2(1, 4);\n" +
+        "    " + opCall + "\n" +
+        "    r.show();\n    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      if (isAmbig) {
+        CppApp.renderConsole("consoleOut", [
+          { type: "err", text: "overloading.cpp: error: call of overloaded 'ambig(int)' is ambiguous" },
+          { type: "info", text: "candidate: void ambig(long) | candidate: void ambig(double)" }
+        ]);
+      } else {
+        const con = [
+          { type: "out", text: ovOut },
+          { type: "out", text: "Counter: " + finalCounter },
+          { type: "out", text: opResult.split(" (")[0] }
+        ];
+        if (!isRef) {
+          con.push({ type: "warn", text: "Dikkat: add() değer (Counter) döndüğü için .add(20) geçici kopyayı değiştirdi; asıl c = 15 kaldı!" });
+        }
+        CppApp.renderConsole("consoleOut", con);
+      }
+    }
+
+    ["argSel", "chainRet", "opSel"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "200_08_overload",
+      summary: [
+        "Fonksiyon imzası ad, parametre sayısı ve tiplerinden oluşur; <strong>geri dönüş tipi imzaya dahil değildir</strong>.",
+        "<code>this</code>, statik olmayan üye fonksiyonlara gizlice geçirilen ve çağıran nesnenin adresini tutan sabit göstericidir (<code>T* const</code>).",
+        "Metot zincirlemede (<code>a.f().g()</code>) geçici kopya tuzağından kaçınmak için <strong>referans (<code>return *this;</code> → <code>T&amp;</code>)</strong> dönülmelidir.",
+        "<code>5.0 + obj</code> gibi sol tarafı temel tip olan simetrik operatörlerde ve <code>&lt;&lt;</code>/<code>&gt;&gt;</code> akış operatörlerinde <code>friend</code> fonksiyon gerekir."
+      ],
+      quiz: [
+        {
+          type: "mcq",
+          prompt: "Aşağıdaki operatörlerden hangisi C++'ta KESİNLİKLE aşırı yüklenemez (overload edilemez)?",
+          options: ["operator+", "operator[]", "operator:: (Kapsam Çözünürlüğü)", "operator()"],
+          answer: 2,
+          explanation: "::, ., .*, ?: ve sizeof operatörleri C++ dil kuralları gereği aşırı yüklenemez."
+        },
+        {
+          type: "text",
+          prompt: "`Counter add(int x)` (referans DEĞİL, değer dönen) metoduyla `Counter c(10); c.add(5).add(20);` sonrası `c.get()` ne döner?",
+          answer: ["15"],
+          placeholder: "Sayı yazın",
+          explanation: "İlk add(5) c'yi 15 yapar ve bir kopya döner; add(20) bu geçici kopyayı 35 yapar, asıl c 15 kalır."
+        },
+        {
+          type: "mcq",
+          prompt: "Son artırma operatörünü (`obj++`) ön artırmadan (`++obj`) ayırmak için C++ hangi sözdizimini kullanır?",
+          options: [
+            "Fonksiyon adının sonuna _post eklenir",
+            "Kukla bir int parametresi eklenir: operator++(int)",
+            "Dönüş tipi void yapılır",
+            "friend anahtar kelimesi zorunludur"
+          ],
+          answer: 1,
+          explanation: "operator++() ön artırma (prefix), operator++(int) ise son artırma (postfix) imzasıdır."
+        },
+        {
+          type: "mcq",
+          prompt: "`static` bir üye fonksiyon içerisinde neden `this` göstericisi kullanılamaz?",
+          options: [
+            "static fonksiyonlar private olduğu için",
+            "static fonksiyonlar belirli bir nesne örneğine değil, doğrudan sınıfa ait olduğu için",
+            "this yalnızca global fonksiyonlarda çalışır",
+            "C++17 ile kaldırıldığı için"
+          ],
+          answer: 1,
+          explanation: "static üye fonksiyonlar nesne olmadan Sınıf::metot() şeklinde çağrılır; ortada bir nesne adresi (this) yoktur."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

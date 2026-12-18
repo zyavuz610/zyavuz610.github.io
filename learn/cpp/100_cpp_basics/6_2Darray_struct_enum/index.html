@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6. 2B Diziler (Matris), struct ve enum class — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: 2B Matris Row-Major Bellek, struct ve enum class</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="rowSel">Seçili Satır (r: 0–1)</label>
+          <select id="rowSel">
+            <option value="0">Satır 0</option>
+            <option value="1" selected>Satır 1</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="colSel">Seçili Sütun (c: 0–2)</label>
+          <select id="colSel">
+            <option value="0">Sütun 0</option>
+            <option value="1" selected>Sütun 1</option>
+            <option value="2">Sütun 2</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="roleSel">enum class Role</label>
+          <select id="roleSel">
+            <option value="Student">Role::Student</option>
+            <option value="Assistant">Role::Assistant</option>
+            <option value="Instructor">Role::Instructor</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Tip Güvenliği Deneyi</label>
+          <label class="control-inline">
+            <input type="checkbox" id="enumErr"> enum class'ı doğrudan int'e ata
+          </label>
+        </div>
+      </div>
+
+      <div class="viz-box" id="matViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>matrix_struct.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / stderr</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    const MAT = [[1, 2, 3], [4, 5, 6]];
+
+    function updateLab() {
+      const r = parseInt(document.getElementById("rowSel").value, 10);
+      const c = parseInt(document.getElementById("colSel").value, 10);
+      const role = document.getElementById("roleSel").value;
+      const enumErr = document.getElementById("enumErr").checked;
+      const linearIdx = r * 3 + c;
+      const val = MAT[r][c];
+
+      let html = '<div class="split-2">';
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">2B Matris Görünümü (mat[2][3])</div><table class="trace-table"><thead><tr><th></th><th>Col 0</th><th>Col 1</th><th>Col 2</th></tr></thead><tbody>';
+      for (let i = 0; i < 2; i++) {
+        html += "<tr><th>Row " + i + "</th>";
+        for (let j = 0; j < 3; j++) {
+          const hit = (i === r && j === c);
+          html += '<td style="' + (hit ? "background:#dbeafe;font-weight:700;color:#1d4ed8;" : "") + '">mat[' + i + '][' + j + '] = ' + MAT[i][j] + "</td>";
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table></div>";
+
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">Bellekte Row-Major Sıralı Dizilim (Offset = r*3 + c = ' + linearIdx + ')</div><div class="mem-grid" style="gap:6px;">';
+      for (let k = 0; k < 6; k++) {
+        const rr = Math.floor(k / 3), cc = k % 3;
+        html += '<div class="mem-cell ' + (k === linearIdx ? "active" : "") + '" style="min-width:66px;padding:6px;"><div class="mem-addr">+' + (k * 4) + 'B</div><div class="mem-name">[' + rr + '][' + cc + ']</div><div class="mem-val">' + MAT[rr][cc] + '</div></div>';
+      }
+      html += "</div></div></div>";
+      document.getElementById("matViz").innerHTML = html;
+
+      const errLine = enumErr ? "    int code = u.role; // HATA: enum class ortuk int donusumu yapmaz!\n" : "    int code = static_cast<int>(u.role);\n";
+      const roleIdx = role === "Student" ? 0 : role === "Assistant" ? 1 : 2;
+
+      const code =
+        "#include <iostream>\n#include <string>\n\n" +
+        "enum class Role { Student = 0, Assistant = 1, Instructor = 2 };\n\n" +
+        "struct User {\n" +
+        "    std::string name;\n" +
+        "    Role role;\n" +
+        "};\n\n" +
+        "int main() {\n" +
+        "    int mat[2][3] = {{1, 2, 3}, {4, 5, 6}};\n" +
+        '    std::cout << "mat[' + r + '][' + c + '] = " << mat[' + r + '][' + c + '] << " (offset=" << (' + r + '*3+' + c + ') << ")\\n";\n\n' +
+        '    User u{"Ali", Role::' + role + "};\n" +
+        errLine +
+        '    std::cout << u.name << " -> Role kodu: " << code << "\\n";\n' +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+
+      if (enumErr) {
+        CppApp.renderConsole("consoleOut", [
+          { type: "err", text: "matrix_struct.cpp:16: error: cannot convert 'Role' to 'int' in initialization" },
+          { type: "info", text: "enum class tip güvenlidir; tamsayıya çevirmek için static_cast<int>(u.role) gerekir." }
+        ]);
+      } else {
+        CppApp.renderConsole("consoleOut", [
+          { type: "out", text: "mat[" + r + "][" + c + "] = " + val + " (offset=" + linearIdx + ")" },
+          { type: "out", text: "Ali -> Role kodu: " + roleIdx }
+        ]);
+      }
+    }
+
+    ["rowSel", "colSel", "roleSel", "enumErr"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_6_2d_struct",
+      summary: [
+        "C++ 2B dizileri bellekte <strong>satır-öncelikli (row-major)</strong> tutulur; <code>mat[r][c]</code> doğrusal indeksi <code>r * COLS + c</code>'dir.",
+        "2B diziyi fonksiyona parametre geçerken <strong>sütun sayısı</strong> (örn. <code>int m[][3]</code>) mutlaka belirtilmelidir.",
+        "<code>struct</code> farklı türdeki verileri tek bir kullanıcı tanımlı tipte gruplar (varsayılan erişim <code>public</code>'tir).",
+        "C++11 <code>enum class</code> isim çakışmalarını ve istenmeyen örtük <code>int</code> dönüşümlerini engeller."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "`int m[3][4];` matrisinde `m[2][1]` elemanı satır-öncelikli bellekte 0'dan başlayarak kaçıncı sıradadır?",
+          answer: ["9"],
+          placeholder: "Örn: 9",
+          explanation: "r * COLS + c = 2 * 4 + 1 = 9."
+        },
+        {
+          type: "mcq",
+          prompt: "2B diziyi fonksiyona parametre olarak geçirirken hangi bildirim GEÇERLİDİR?",
+          options: [
+            "void yaz(int m[][]);",
+            "void yaz(int m[3][]);",
+            "void yaz(int m[][4], int satir);",
+            "void yaz(int[][] m);"
+          ],
+          answer: 2,
+          explanation: "Derleyicinin satır atlamalarını hesaplayabilmesi için ilk boyut dışındaki boyutlar (sütun sayısı) zorunludur."
+        },
+        {
+          type: "mcq",
+          prompt: "Modern C++'ta klasik `enum` yerine `enum class` önerilmesinin temel nedeni nedir?",
+          options: [
+            "Daha az bellek tüketmesi",
+            "Kapsamlı (scoped) olması ve örtük int dönüşümüne izin vermeyerek tip güvenliği sağlaması",
+            "Sadece string değer tutabilmesi",
+            "Döngülerde daha hızlı çalışması"
+          ],
+          answer: 1,
+          explanation: "enum class değerleri Scope::Value şeklinde erişilir ve int'e örtük dönüşmez."
+        },
+        {
+          type: "mcq",
+          prompt: "C++'ta `struct` ile `class` arasındaki tek varsayılan sözdizimi farkı nedir?",
+          options: [
+            "struct içinde fonksiyon yazılamaz",
+            "struct üyeleri varsayılan olarak public, class üyeleri varsayılan olarak private'tır",
+            "struct kalıtım desteklemez",
+            "struct heap'te oluşturulamaz"
+          ],
+          answer: 1,
+          explanation: "C++'ta struct ve class neredeyse özdeştir; tek varsayılan fark erişim belirtecidir (struct: public, class: private)."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

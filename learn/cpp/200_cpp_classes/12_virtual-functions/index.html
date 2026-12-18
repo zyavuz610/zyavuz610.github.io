@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12. Sanal Fonksiyonlar, Polimorfizm ve VTable — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: virtual Açık/Kapalı, VTable ve Sanal Yıkıcı</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="derivedSel">Heap'te Oluşturulan Gerçek Nesne (Shape* s = new ...)</label>
+          <select id="derivedSel">
+            <option value="Circle" selected>Circle (Daire)</option>
+            <option value="Rectangle">Rectangle (Dikdörtgen)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Polimorfizm Ayarları</label>
+          <label class="control-inline"><input type="checkbox" id="useVirtual" checked> virtual void draw() kullan</label>
+          <label class="control-inline"><input type="checkbox" id="virtDtor" checked> virtual ~Shape() kullan</label>
+        </div>
+        <div class="control-group">
+          <label>Soyut Sınıf Testi</label>
+          <label class="control-inline"><input type="checkbox" id="instAbstract"> Saf sanal (= 0) Shape nesnesi üret</label>
+        </div>
+      </div>
+
+      <div class="viz-box" id="vtableViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>polymorphism.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / stderr</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const der = document.getElementById("derivedSel").value;
+      const useVirt = document.getElementById("useVirtual").checked;
+      const virtDtor = document.getElementById("virtDtor").checked;
+      const instAbs = document.getElementById("instAbstract").checked;
+
+      const drawTarget = useVirt ? (der + "::draw()") : "Shape::draw() (Erken Bağlama!)";
+
+      let html = '<div class="split-2">';
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">Nesne Bellek Yapısı (' + der + ')</div><div class="mem-grid">' +
+        (useVirt
+          ? '<div class="mem-cell active" style="flex:1;"><div class="mem-name">vptr (Gizli İşaretçi)</div><div class="mem-val">→ ' + der + ' VTable</div><div class="mem-meta">Çalışma zamanı çözümü</div></div>'
+          : '<div class="mem-cell warn" style="flex:1;"><div class="mem-name">vptr YOK</div><div class="mem-val">Static Binding</div><div class="mem-meta">İşaretçi tipine (Shape*) göre bağlanır</div></div>') +
+        '<div class="mem-cell ' + (useVirt ? "success" : "warn") + '" style="flex:1;"><div class="mem-name">s->draw() Çağrısı</div><div class="mem-val" style="font-size:0.9rem;">' + drawTarget + '</div></div></div></div>';
+
+      html += '<div><div style="font-weight:700;margin-bottom:8px;">delete s; Yıkım Davranışı</div><div class="mem-grid">' +
+        (virtDtor
+          ? '<div class="mem-cell success" style="flex:1;"><div class="mem-name">virtual ~Shape() AÇIK</div><div class="mem-val">~' + der + '() → ~Shape()</div><div class="mem-meta">Temiz yıkım, sızıntı yok</div></div>'
+          : '<div class="mem-cell danger" style="flex:1;"><div class="mem-name">virtual ~Shape() KAPALI</div><div class="mem-val">Sadece ~Shape()!</div><div class="mem-meta">~' + der + '() ATLANDI → Bellek Sızıntısı!</div></div>') +
+        "</div></div></div>";
+      document.getElementById("vtableViz").innerHTML = html;
+
+      const vKw = useVirt ? "virtual " : "";
+      const vdKw = virtDtor ? "virtual " : "";
+      const ovKw = useVirt ? " override" : "";
+      const absLine = instAbs ? "    virtual void draw() const = 0; // Saf sanal -> Soyut sinif\n" : ('    ' + vKw + 'void draw() const { std::cout << "Shape::draw()\\n"; }\n');
+
+      const code =
+        "#include <iostream>\n\n" +
+        "class Shape {\npublic:\n" +
+        absLine +
+        '    ' + vdKw + '~Shape() { std::cout << "[-] ~Shape()\\n"; }\n};\n\n' +
+        "class " + der + " : public Shape {\npublic:\n" +
+        '    void draw() const' + ovKw + ' { std::cout << "' + der + '::draw()\\n"; }\n' +
+        '    ~' + der + '() { std::cout << "[-] ~' + der + '()\\n"; }\n};\n\n' +
+        "int main() {\n" +
+        (instAbs ? "    Shape x; // HATA: Soyut siniftan nesne uretilemez!\n" : "") +
+        "    Shape* s = new " + der + "();\n" +
+        "    s->draw();\n" +
+        "    delete s;\n" +
+        "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      if (instAbs) {
+        CppApp.renderConsole("consoleOut", [
+          { type: "err", text: "polymorphism.cpp: error: cannot declare variable 'x' to be of abstract type 'Shape'" },
+          { type: "info", text: "En az bir saf sanal fonksiyon (= 0) içeren sınıflar soyuttur ve doğrudan örneklenemez." }
+        ]);
+      } else {
+        const con = [{ type: "out", text: useVirt ? (der + "::draw()") : "Shape::draw()" }];
+        if (virtDtor) {
+          con.push({ type: "out", text: "[-] ~" + der + "()" });
+          con.push({ type: "out", text: "[-] ~Shape()" });
+        } else {
+          con.push({ type: "out", text: "[-] ~Shape()" });
+          con.push({ type: "warn", text: "Uyarı: ~Shape() virtual olmadığı için ~" + der + "() çağrılmadı (Undefined Behavior / Memory Leak)!" });
+        }
+        CppApp.renderConsole("consoleOut", con);
+      }
+    }
+
+    ["derivedSel", "useVirtual", "virtDtor", "instAbstract"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "200_12_virtual",
+      summary: [
+        "<code>virtual</code> fonksiyonlar <strong>Dinamik Bağlama (Late Binding)</strong> sağlayarak <code>Base*</code> üzerinden gerçek türetilmiş sınıf metodunun çağrılmasını mümkün kılar.",
+        "Sanal fonksiyon içeren her sınıf için derleyici bir <strong>VTable</strong> ve her nesneye gizli bir <strong>vptr</strong> ekler.",
+        "<code>virtual void f() = 0;</code> (saf sanal) içeren sınıflar <strong>Soyut Sınıf (Abstract Class)</strong> olur ve doğrudan nesnesi üretilemez.",
+        "Polimorfik temel sınıflarda yıkıcı mutlaka <code>virtual ~Base()</code> olarak tanımlanmalıdır."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "`Base::f()` fonksiyonu `virtual` DEĞİLDİR. `Base* p = new Derived(); p->f();` çağrısı hangi sınıfın `f()` metodunu çalıştırır? (Base veya Derived yazın)",
+          answer: ["Base"],
+          placeholder: "Base veya Derived",
+          explanation: "virtual olmadığında derleme zamanında işaretçinin statik tipine (Base*) göre bağlama (Static Binding) yapılır."
+        },
+        {
+          type: "mcq",
+          prompt: "Bir temel sınıfın yıkıcısı (`~Base`) `virtual` yapılmazsa ve `Base* p = new Derived(); delete p;` çalıştırılırsa ne olur?",
+          options: [
+            "Hem ~Derived() hem ~Base() güvenle çalışır",
+            "Sadece ~Base() çalışır, ~Derived() atlanır ve kaynak sızıntısı (UB) oluşur",
+            "Derleyici otomatik virtual ekler",
+            "Hiçbir yıkıcı çalışmaz"
+          ],
+          answer: 1,
+          explanation: "Sanal yıkıcı olmadan delete p yalnızca taban sınıf yıkıcısını çağırır; türetilmiş sınıf kaynakları sızar."
+        },
+        {
+          type: "mcq",
+          prompt: "C++11 ile gelen `override` anahtar kelimesinin amacı nedir?",
+          options: [
+            "Fonksiyonu daha hızlı çalıştırmak",
+            "Türetilmiş metodun gerçekten tabandaki bir virtual metodu ezdiğini derleyiciye doğrulatarak imza hatalarını yakalamak",
+            "Fonksiyonu private yapmak",
+            "VTable boyutunu sıfırlamak"
+          ],
+          answer: 1,
+          explanation: "override, tabanda eşleşen bir virtual metot yoksa derleme hatası vererek yazım/imza hatalarını önler."
+        },
+        {
+          type: "mcq",
+          prompt: "Saf sanal fonksiyon (`= 0`) içeren bir soyut sınıftan (Abstract Class) hangisi YAPILABİLİR?",
+          options: [
+            "Doğrudan nesne oluşturmak (Shape s;)",
+            "Temel sınıf işaretçisi veya referansı tanımlamak (Shape* p;)",
+            "new Shape() çağırmak",
+            "Soyut sınıf dizisi (Shape arr[5];) oluşturmak"
+          ],
+          answer: 1,
+          explanation: "Soyut sınıftan nesne üretilemez ancak polimorfizm için işaretçi (Shape*) veya referans (Shape&) tanımlanabilir."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

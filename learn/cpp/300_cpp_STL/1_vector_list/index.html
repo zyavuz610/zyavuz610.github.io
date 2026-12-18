@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Sıralı Kapsayıcılar (std::vector ve std::list) — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: std::vector (size vs capacity) &amp; std::list Düğümleri</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="valInput">Eklenecek Sayı (int)</label>
+          <input type="number" id="valInput" value="40">
+        </div>
+        <div class="control-group">
+          <label>std::vector İşlemleri</label>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnPush">+ push_back</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPop">- pop_back</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnFront">+ list push_front</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnReset">↺ Sıfırla</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-box" id="vecViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>vector_list.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    let vec = [10, 20, 30];
+    let cap = 4;
+    let lst = [10, 20, 30];
+    let lastOp = "Başlangıç durumu";
+
+    function calcCap(size, curCap) {
+      let c = curCap;
+      while (size > c) c = c === 0 ? 1 : c * 2;
+      return c;
+    }
+
+    function updateLab() {
+      let html = '<div style="font-weight:700;margin-bottom:8px;">std::vector&lt;int&gt; — Ardışık Bellek | size() = ' + vec.length + ' · capacity() = ' + cap + '</div><div class="mem-grid" style="margin-bottom:14px;">';
+      for (let i = 0; i < cap; i++) {
+        const filled = i < vec.length;
+        html += '<div class="mem-cell ' + (filled ? "active" : "") + '" style="min-width:68px;"><div class="mem-name">v[' + i + ']</div><div class="mem-val">' + (filled ? vec[i] : "—") + '</div><div class="mem-meta">' + (filled ? "Dolu" : "Boş kapasite") + '</div></div>';
+      }
+      html += "</div>";
+
+      html += '<div style="font-weight:700;margin-bottom:8px;">std::list&lt;int&gt; — Çift Yönlü Bağlı Liste (O(1) başa/sona ekleme, indeks [i] YOK)</div><div class="mem-grid">';
+      lst.forEach((v, i) => {
+        html += '<div class="mem-cell heap" style="min-width:90px;"><div class="mem-addr">0x' + (7000 + i * 32).toString(16).toUpperCase() + '</div><div class="mem-val">' + v + '</div><div class="mem-meta">' + (i < lst.length - 1 ? "⇄ next" : "→ nullptr") + '</div></div>';
+      });
+      if (lst.length === 0) html += '<div class="mem-cell"><div class="mem-val">(Boş)</div></div>';
+      html += "</div>";
+      html += '<div class="alert alert-info"><strong>Son İşlem:</strong> ' + lastOp + "</div>";
+      document.getElementById("vecViz").innerHTML = html;
+
+      const vecInit = vec.join(", ");
+      const lstInit = lst.join(", ");
+      const code =
+        "#include <iostream>\n#include <vector>\n#include <list>\n\n" +
+        "int main() {\n" +
+        "    std::vector<int> v = {" + vecInit + "};\n" +
+        '    std::cout << "vector size=" << v.size() << ", capacity=" << v.capacity() << "\\n";\n' +
+        '    std::cout << "vector elemanlar: ";\n' +
+        '    for (int x : v) std::cout << x << " ";\n' +
+        '    std::cout << "\\n";\n\n' +
+        "    std::list<int> lst = {" + lstInit + "};\n" +
+        '    std::cout << "list elemanlar:   ";\n' +
+        '    for (int x : lst) std::cout << x << " ";\n' +
+        '    std::cout << "\\n";\n' +
+        "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+      CppApp.renderConsole("consoleOut", [
+        { type: "out", text: "vector size=" + vec.length + ", capacity=" + cap },
+        { type: "out", text: "vector elemanlar: " + (vec.length ? vec.join(" ") : "(bos)") },
+        { type: "out", text: "list elemanlar:   " + (lst.length ? lst.join(" ") : "(bos)") }
+      ]);
+    }
+
+    document.getElementById("btnPush").addEventListener("click", function () {
+      const v = parseInt(document.getElementById("valInput").value, 10) || 0;
+      if (vec.length >= 12) return;
+      vec.push(v);
+      lst.push(v);
+      const oldCap = cap;
+      cap = calcCap(vec.length, cap);
+      lastOp = "push_back(" + v + ")" + (cap > oldCap ? " → Kapasite doldu, 2 katına (" + cap + ") büyütüldü (reallocation)!" : "");
+      updateLab();
+    });
+
+    document.getElementById("btnPop").addEventListener("click", function () {
+      if (vec.length === 0) return;
+      const r = vec.pop();
+      if (lst.length > 0) lst.pop();
+      lastOp = "pop_back() → " + r + " silindi (capacity değişmedi: " + cap + ")";
+      updateLab();
+    });
+
+    document.getElementById("btnFront").addEventListener("click", function () {
+      const v = parseInt(document.getElementById("valInput").value, 10) || 0;
+      if (lst.length >= 12) return;
+      lst.unshift(v);
+      lastOp = "list.push_front(" + v + ") → O(1) sürede listenin başına eklendi (vector'da push_front yoktur!)";
+      updateLab();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", function () {
+      vec = [10, 20, 30]; cap = 4; lst = [10, 20, 30]; lastOp = "Sıfırlandı";
+      updateLab();
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "300_1_veclist",
+      summary: [
+        "<code>std::vector</code> bellekte <strong>ardışık</strong> tutulan dinamik dizidir; <code>v[i]</code> ile <strong>O(1)</strong> rastgele erişim sunar.",
+        "<code>size()</code> mevcut eleman sayısını, <code>capacity()</code> yeniden tahsis (reallocation) olmadan sığabilecek maksimum eleman sayısını verir.",
+        "<code>std::list</code> çift yönlü bağlı listedir; başa/ortaya ekleme-silme <strong>O(1)</strong>'dir ancak <code>lst[i]</code> rastgele erişimi desteklemez.",
+        "<code>v.at(i)</code> sınır kontrolü yapar (taşmada <code>std::out_of_range</code> fırlatır); <code>v[i]</code> hız için sınır kontrolü yapmaz."
+      ],
+      quiz: [
+        {
+          type: "mcq",
+          prompt: "`std::vector` ile `std::list` karşılaştırıldığında hangisi DOĞRUDUR?",
+          options: [
+            "std::list üzerinde lst[3] ile O(1) erişim yapılabilir",
+            "std::vector bellekte ardışıktır ve O(1) rastgele erişim sunar; std::list düğümlerle bağlıdır ve push_front() destekler",
+            "std::vector dinamik olarak büyüyemez",
+            "std::list yalnızca char tutabilir"
+          ],
+          answer: 1,
+          explanation: "vector ardışık bellek + O(1) indeks erişimi; list düğüm tabanlı + O(1) başa/ortaya ekleme sunar."
+        },
+        {
+          type: "text",
+          prompt: "`std::vector<int> v = {5, 10, 15}; v.push_back(20); v.pop_back();` sonrası `v.back()` değeri nedir?",
+          answer: ["15"],
+          placeholder: "Sayı yazın",
+          explanation: "20 sona eklenir ({5,10,15,20}), pop_back() ile 20 çıkarılır, son eleman (back) 15 olur."
+        },
+        {
+          type: "mcq",
+          prompt: "Bir `std::vector`'de `pop_back()` çağrıldığında `size()` ve `capacity()` nasıl değişir?",
+          options: [
+            "İkisi de 1 azalır",
+            "size() 1 azalır, capacity() genellikle değişmez",
+            "capacity() sıfırlanır",
+            "İkisi de değişmez"
+          ],
+          answer: 1,
+          explanation: "pop_back() son elemanı yok ederek size()'ı 1 azaltır ancak ayrılmış bellek kapasitesini (capacity) hemen küçültmez."
+        },
+        {
+          type: "mcq",
+          prompt: "Sınır dışı erişimde istisna (`std::out_of_range`) fırlatarak güvenli erişim sağlayan `std::vector` metodu hangisidir?",
+          options: ["v[i]", "v.at(i)", "v.back()", "v.data()"],
+          answer: 1,
+          explanation: "v.at(i) indeks sınırını kontrol eder ve geçersizse std::out_of_range fırlatır."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

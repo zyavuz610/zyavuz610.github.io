@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Değişkenler, Operatörler ve Tip Dönüşümü — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Veri Tipleri, Bölme, Artırma ve Tip Taşması</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="valA">a (int)</label>
+          <input type="number" id="valA" value="7">
+        </div>
+        <div class="control-group">
+          <label for="valB">b (int)</label>
+          <input type="number" id="valB" value="2">
+        </div>
+        <div class="control-group">
+          <label for="castMode">Bölme Yöntemi</label>
+          <select id="castMode">
+            <option value="int">Tamsayı Bölmesi (a / b)</option>
+            <option value="cast">static_cast&lt;double&gt;(a) / b</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="incMode">Artırma Operatörü</label>
+          <select id="incMode">
+            <option value="pre">Ön Artırma: y = ++x</option>
+            <option value="post">Son Artırma: y = x++</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="ucharVal">unsigned char (0–255) Değeri</label>
+          <input type="number" id="ucharVal" value="255">
+        </div>
+        <div class="control-group">
+          <label>Hata Deneyi</label>
+          <label class="control-inline">
+            <input type="checkbox" id="constErr"> const değişkeni değiştirmeyi dene
+          </label>
+        </div>
+      </div>
+
+      <div class="viz-box" id="varsViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>variables.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / stderr</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function updateLab() {
+      const a = parseInt(document.getElementById("valA").value, 10) || 0;
+      const b = parseInt(document.getElementById("valB").value, 10) || 0;
+      const castMode = document.getElementById("castMode").value;
+      const incMode = document.getElementById("incMode").value;
+      const rawUc = parseInt(document.getElementById("ucharVal").value, 10) || 0;
+      const constErr = document.getElementById("constErr").checked;
+
+      const wrappedUc = ((rawUc % 256) + 256) % 256;
+      const overflowed = rawUc < 0 || rawUc > 255;
+
+      const xInit = 5;
+      const yVal = incMode === "pre" ? xInit + 1 : xInit;
+      const xAfter = xInit + 1;
+
+      let divResultText = "";
+      let divZero = (b === 0);
+      if (!divZero) {
+        divResultText = castMode === "int" ? String(Math.trunc(a / b)) : (a / b).toFixed(2);
+      }
+
+      // Visual memory cards
+      let html = '<div class="mem-grid">';
+      html += '<div class="mem-cell"><div class="mem-name">bool</div><div class="mem-val">1 byte</div><div class="mem-meta">true / false</div></div>';
+      html += '<div class="mem-cell"><div class="mem-name">char</div><div class="mem-val">1 byte</div><div class="mem-meta">unsigned: 0..255</div></div>';
+      html += '<div class="mem-cell active"><div class="mem-name">int (a, b)</div><div class="mem-val">4 byte</div><div class="mem-meta">a=' + a + ', b=' + b + '</div></div>';
+      html += '<div class="mem-cell"><div class="mem-name">double</div><div class="mem-val">8 byte</div><div class="mem-meta">~15 basamak</div></div>';
+      html += '<div class="mem-cell ' + (overflowed ? "warn" : "success") + '"><div class="mem-name">unsigned char u</div><div class="mem-val">' + wrappedUc + '</div><div class="mem-meta">Girilen: ' + rawUc + (overflowed ? " (Taşma!)" : " (Aralıkta)") + '</div></div>';
+      html += '<div class="mem-cell active"><div class="mem-name">' + (incMode === "pre" ? "y = ++x" : "y = x++") + '</div><div class="mem-val">y=' + yVal + ', x=' + xAfter + '</div><div class="mem-meta">Başlangıç x=5</div></div>';
+      html += "</div>";
+
+      if (overflowed) {
+        html += '<div class="alert alert-warn"><strong>Unsigned Taşma (Wrap-around):</strong> <code>unsigned char</code> 0–255 aralığındadır. ' + rawUc + ' değeri mod 256 ile <strong>' + wrappedUc + '</strong> olarak sarılır!</div>';
+      }
+      if (divZero) {
+        html += '<div class="alert alert-danger"><strong>Sıfıra Bölme (Undefined Behavior):</strong> Tamsayıyı 0\'a bölmek çalışma zamanı çökmesine (SIGFPE) yol açar!</div>';
+      }
+      document.getElementById("varsViz").innerHTML = html;
+
+      const divExpr = castMode === "int" ? "a / b" : "static_cast<double>(a) / b";
+      const incLine = incMode === "pre" ? "int y = ++x;" : "int y = x++;";
+      const constLine = constErr ? "    PI = 3.15; // HATA: const degistirilemez!\n" : "";
+
+      const code =
+        "#include <iostream>\n\n" +
+        "int main() {\n" +
+        "    const double PI = 3.14159;\n" +
+        constLine +
+        "    int a = " + a + ", b = " + b + ";\n" +
+        "    auto res = " + divExpr + ";\n" +
+        '    std::cout << "Bolme sonucu: " << res << "\\n";\n\n' +
+        "    int x = 5;\n" +
+        "    " + incLine + "\n" +
+        '    std::cout << "x = " << x << ", y = " << y << "\\n";\n\n' +
+        "    unsigned char u = " + rawUc + ";\n" +
+        '    std::cout << "unsigned char u = " << static_cast<int>(u) << "\\n";\n' +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+
+      if (constErr) {
+        CppApp.renderConsole("consoleOut", [
+          { type: "err", text: "variables.cpp:5: error: assignment of read-only variable 'PI'" },
+          { type: "info", text: "const olarak tanımlanan değişkenlere sonradan değer atanamaz." }
+        ]);
+      } else if (divZero) {
+        CppApp.renderConsole("consoleOut", [
+          { type: "err", text: "Runtime Error: Floating point exception (division by zero - UB)" }
+        ]);
+      } else {
+        const out = [
+          { type: "out", text: "Bolme sonucu: " + divResultText },
+          { type: "out", text: "x = " + xAfter + ", y = " + yVal },
+          { type: "out", text: "unsigned char u = " + wrappedUc }
+        ];
+        if (overflowed) {
+          out.push({ type: "warn", text: "Uyarı: " + rawUc + " değeri unsigned char aralığını aştığı için " + wrappedUc + " olarak sarıldı." });
+        }
+        CppApp.renderConsole("consoleOut", out);
+      }
+    }
+
+    ["valA", "valB", "castMode", "incMode", "ucharVal", "constErr"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_1_vars",
+      summary: [
+        "Temel veri tiplerinin boyutları <code>sizeof()</code> ile ölçülür (tipik: <code>char=1</code>, <code>int=4</code>, <code>double=8</code> bayt).",
+        "<code>++x</code> (ön artırma) önce artırıp yeni değeri döner; <code>x++</code> (son artırma) eski değeri dönüp sonra artırır.",
+        "Modern C++'ta C-tarzı dönüşüm yerine tip güvenli <code>static_cast&lt;T&gt;</code> kullanılır.",
+        "<code>const</code> değişkenler salt okunurdur; değiştirmeye çalışmak derleme hatası üretir."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "Aşağıdaki kodun konsol çıktısı ne olur?",
+          code: "int x = 10;\nint y = x++;\nstd::cout << x << \" \" << y;",
+          answer: ["11 10"],
+          placeholder: "Örn: 11 10",
+          explanation: "x++ önce x'in eski değeri olan 10'u y'ye atar, ardından x'i 11 yapar."
+        },
+        {
+          type: "mcq",
+          prompt: "Bir `unsigned char` değişkene `255` değerinden sonra `+ 1` eklendiğinde sonuç ne olur?",
+          options: ["256", "Derleme hatası verir", "0 (Wrap-around / taşma)", "-1"],
+          answer: 2,
+          explanation: "unsigned char 0..255 aralığındadır; 255 + 1 modulo 256 ile 0'a sarılır."
+        },
+        {
+          type: "mcq",
+          prompt: "Modern C++'ta `int` değerini güvenli biçimde `double` türüne dönüştürmek için hangisi önerilir?",
+          options: ["reinterpret_cast<double>(x)", "const_cast<double>(x)", "static_cast<double>(x)", "delete_cast<double>(x)"],
+          answer: 2,
+          explanation: "Sayısal tipler arası açık dönüşümlerde derleme zamanı kontrollü static_cast kullanılır."
+        },
+        {
+          type: "text",
+          prompt: "`17 % 5` ifadesinin C++'taki sonucu nedir?",
+          answer: ["2"],
+          placeholder: "Sayı yazın",
+          explanation: "Mod operatörü (%) tamsayı bölmesinden kalanı verir: 17 = 3*5 + 2."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

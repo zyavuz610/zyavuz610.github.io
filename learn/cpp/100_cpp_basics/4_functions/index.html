@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Fonksiyonlar, Referanslar ve Çağrı Yığını — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Parametre Geçişi &amp; Rekürsif Çağrı Yığını (Call Stack)</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="passMode">Parametre Geçiş Yöntemi</label>
+          <select id="passMode">
+            <option value="value">Pass-by-Value (int x)</option>
+            <option value="ref" selected>Pass-by-Reference (int&amp; x)</option>
+            <option value="ptr">Pass-by-Pointer (int* x)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="origVal">Başlangıç Değeri (num)</label>
+          <input type="number" id="origVal" value="10">
+        </div>
+        <div class="control-group">
+          <label for="addVal">Fonksiyonun Eklediği Değer</label>
+          <input type="number" id="addVal" value="5">
+        </div>
+        <div class="control-group">
+          <label for="factN">Rekürsif fact(n) için n: <strong id="factLbl">4</strong></label>
+          <input type="range" id="factN" min="1" max="6" value="4">
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="viz-box" id="passViz"></div>
+        <div class="viz-box" id="stackViz"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>functions.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    function fact(n) { return n <= 1 ? 1 : n * fact(n - 1); }
+
+    function updateLab() {
+      const mode = document.getElementById("passMode").value;
+      const orig = parseInt(document.getElementById("origVal").value, 10) || 0;
+      const add = parseInt(document.getElementById("addVal").value, 10) || 0;
+      const n = parseInt(document.getElementById("factN").value, 10);
+      document.getElementById("factLbl").textContent = n;
+
+      const updated = orig + add;
+      const afterMain = (mode === "value") ? orig : updated;
+
+      // Pass-by visual
+      let pHtml = '<div style="font-weight:700;margin-bottom:8px;">Bellek Görünümü (' +
+        (mode === "value" ? "Kopya Oluşturuldu" : mode === "ref" ? "Aynı Bellek Adresi (Alias)" : "Adres Aktarıldı (Pointer)") +
+        ')</div><div class="mem-grid">';
+      pHtml += '<div class="mem-cell ' + (mode === "value" ? "" : "success") + '" style="flex:1;"><div class="mem-addr">0x1004 (main)</div><div class="mem-name">int num</div><div class="mem-val">' + afterMain + '</div><div class="mem-meta">' + (mode === "value" ? "Değişmedi!" : "Güncellendi!") + '</div></div>';
+      if (mode === "value") {
+        pHtml += '<div class="mem-cell warn" style="flex:1;"><div class="mem-addr">0x1040 (addValue)</div><div class="mem-name">int x (Kopya)</div><div class="mem-val">' + updated + '</div><div class="mem-meta">Fonksiyon bitince silinir</div></div>';
+      } else if (mode === "ref") {
+        pHtml += '<div class="mem-cell active" style="flex:1;"><div class="mem-addr">0x1004 (Aynı!)</div><div class="mem-name">int&amp; x → num</div><div class="mem-val">' + updated + '</div><div class="mem-meta">Doğrudan num\'ı değiştirir</div></div>';
+      } else {
+        pHtml += '<div class="mem-cell active" style="flex:1;"><div class="mem-addr">0x1040 (addValue)</div><div class="mem-name">int* x = &amp;num</div><div class="mem-val">0x1004</div><div class="mem-meta">*x ile 0x1004 güncellendi</div></div>';
+      }
+      pHtml += "</div>";
+      document.getElementById("passViz").innerHTML = pHtml;
+
+      // Call Stack visual
+      let sHtml = '<div style="font-weight:700;margin-bottom:8px;">Rekürsif Çağrı Yığını — fact(' + n + ') = ' + fact(n) + '</div>';
+      for (let k = 1; k <= n; k++) {
+        const isTop = k === 1;
+        sHtml += '<div class="stack-frame ' + (isTop ? "top" : "") + '"><span>fact(' + k + ')</span><span>' +
+          (k === 1 ? "Taban durum → return 1" : "bekler: " + k + " * fact(" + (k - 1) + ") = " + fact(k)) +
+          "</span></div>";
+      }
+      document.getElementById("stackViz").innerHTML = sHtml;
+
+      // Code
+      let fnDef = "";
+      let fnCall = "";
+      if (mode === "value") {
+        fnDef = "void addValue(int x, int d = " + add + ") { x += d; }";
+        fnCall = "    addValue(num);";
+      } else if (mode === "ref") {
+        fnDef = "void addValue(int& x, int d = " + add + ") { x += d; }";
+        fnCall = "    addValue(num);";
+      } else {
+        fnDef = "void addValue(int* x, int d = " + add + ") { if (x) *x += d; }";
+        fnCall = "    addValue(&num);";
+      }
+
+      const code =
+        "#include <iostream>\n\n" +
+        fnDef + "\n\n" +
+        "int fact(int n) {\n" +
+        "    if (n <= 1) return 1;\n" +
+        "    return n * fact(n - 1);\n" +
+        "}\n\n" +
+        "int main() {\n" +
+        "    int num = " + orig + ";\n" +
+        fnCall + "\n" +
+        '    std::cout << "Cagri sonrasi num: " << num << "\\n";\n' +
+        '    std::cout << "fact(' + n + ') = " << fact(' + n + ') << "\\n";\n' +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+      CppApp.renderConsole("consoleOut", [
+        { type: "out", text: "Cagri sonrasi num: " + afterMain },
+        { type: "out", text: "fact(" + n + ") = " + fact(n) },
+        { type: "info", text: mode === "value" ? "Not: Değerle geçişte orijinal değişken değişmez." : "Not: Orijinal değişken doğrudan güncellendi." }
+      ]);
+    }
+
+    ["passMode", "origVal", "addVal", "factN"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_4_funcs",
+      summary: [
+        "<strong>Pass-by-Value</strong> argümanı kopyalar; <strong>Pass-by-Reference (<code>&amp;</code>)</strong> ve <strong>Pass-by-Pointer (<code>*</code>)</strong> orijinal veriyi değiştirebilir.",
+        "Varsayılan parametreler (<em>default parameters</em>) sağdan sola doğru tanımlanmalıdır.",
+        "Fonksiyon içindeki <code>static</code> yerel değişkenler çağrılar arasında değerini korur ve yalnızca ilk çağrıda başlatılır.",
+        "Özyinelemeli (<em>recursive</em>) fonksiyonlarda her çağrı Call Stack üzerinde yeni bir çerçeve (frame) açar; taban durum yoksa <em>Stack Overflow</em> oluşur."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "Aşağıdaki kodun konsol çıktısı nedir?",
+          code: "void f(int a, int& b) { a += 5; b += 5; }\nint main() {\n    int x = 10, y = 10;\n    f(x, y);\n    std::cout << x << \" \" << y;\n}",
+          answer: ["10 15"],
+          placeholder: "Örn: 10 15",
+          explanation: "a değerle (kopya) geçtiği için x=10 kalır; b referansla geçtiği için y=15 olur."
+        },
+        {
+          type: "text",
+          prompt: "Aşağıdaki `static` yerel değişkenli fonksiyon 3 kez çağrıldığında çıktı ne olur?",
+          code: "void say() {\n    static int c = 0;\n    c++;\n    std::cout << c << \" \";\n}\n// say(); say(); say();",
+          answer: ["1 2 3"],
+          placeholder: "Örn: 1 2 3",
+          explanation: "static yerel değişken sadece ilk çağrıda 0 ile başlatılır, sonraki çağrılarda değerini korur."
+        },
+        {
+          type: "mcq",
+          prompt: "Varsayılan parametre (default parameter) tanımlarından hangisi C++'ta GEÇERLİDİR?",
+          options: [
+            "int topla(int a = 1, int b);",
+            "int topla(int a, int b = 2, int c);",
+            "int topla(int a, int b = 2, int c = 3);",
+            "int topla(int a = 1, int b, int c = 3);"
+          ],
+          answer: 2,
+          explanation: "Varsayılan değerli parametrelerin sağında varsayılan değeri olmayan parametre bulunamaz."
+        },
+        {
+          type: "mcq",
+          prompt: "Bir C++ fonksiyonuna 1B dizi (`int arr[]`) parametre olarak geçirildiğinde arka planda ne olur?",
+          options: [
+            "Dizinin tamamı kopyalanır",
+            "Dizi ilk elemanının adresini tutan göstericiye (int*) dönüşür (array decay)",
+            "Derleyici boyutu otomatik bilir ve sizeof(arr) eleman sayısını verir",
+            "Dizi const olur ve değiştirilemez"
+          ],
+          answer: 1,
+          explanation: "Diziler fonksiyonlara geçerken ilk elemanın işaretçisine (pointer) bozunur (array decay); bu yüzden boyut ayrı parametre olarak gönderilir."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

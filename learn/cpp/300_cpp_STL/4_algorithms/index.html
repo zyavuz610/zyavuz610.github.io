@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. STL Algoritmaları (sort, reverse, find, count) — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: &lt;algorithm&gt; İşlemleri (sort, reverse, find, count)</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="algoOp">Uygulanacak STL Algoritması</label>
+          <select id="algoOp">
+            <option value="sort">std::sort (Küçükten Büyüğe)</option>
+            <option value="sort_desc">std::sort (Büyükten Küçüğe — std::greater)</option>
+            <option value="reverse">std::reverse (Tersine Çevir)</option>
+            <option value="find">std::find + std::distance (Ara)</option>
+            <option value="count">std::count (Adet Say)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="targetVal">Aranan / Sayılan Hedef Değer (find/count)</label>
+          <input type="number" id="targetVal" value="10">
+        </div>
+      </div>
+
+      <div class="viz-box" id="algoViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>stl_algorithms.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    const ORIG = [50, 10, 40, 20, 30, 10];
+
+    function updateLab() {
+      const op = document.getElementById("algoOp").value;
+      const target = parseInt(document.getElementById("targetVal").value, 10);
+      const safeTarget = isNaN(target) ? 10 : target;
+
+      let res = [...ORIG];
+      let note = "";
+      let extraOut = "";
+      let opCode = "";
+      let foundIdx = -1;
+
+      if (op === "sort") {
+        res.sort((a, b) => a - b);
+        note = "std::sort(v.begin(), v.end()) — O(N log N) artan sıralama.";
+        opCode = "    std::sort(v.begin(), v.end());";
+      } else if (op === "sort_desc") {
+        res.sort((a, b) => b - a);
+        note = "std::sort(..., std::greater<int>()) — Azalan sıralama.";
+        opCode = "    std::sort(v.begin(), v.end(), std::greater<int>());";
+      } else if (op === "reverse") {
+        res.reverse();
+        note = "std::reverse(v.begin(), v.end()) — O(N) yerinde ters çevirme.";
+        opCode = "    std::reverse(v.begin(), v.end());";
+      } else if (op === "find") {
+        foundIdx = res.indexOf(safeTarget);
+        note = foundIdx >= 0
+          ? "std::find → " + safeTarget + " ilk olarak indeks " + foundIdx + " konumunda bulundu!"
+          : "std::find → " + safeTarget + " bulunamadı (it == v.end()).";
+        extraOut = foundIdx >= 0 ? ("Bulundu! Indeks: " + foundIdx) : "Bulunamadi (v.end())";
+        opCode =
+          "    auto it = std::find(v.begin(), v.end(), " + safeTarget + ");\n" +
+          "    if (it != v.end())\n" +
+          '        std::cout << "Bulundu! Indeks: " << std::distance(v.begin(), it) << "\\n";\n' +
+          '    else\n        std::cout << "Bulunamadi (v.end())\\n";';
+      } else {
+        const cnt = res.filter((x) => x === safeTarget).length;
+        note = "std::count → " + safeTarget + " değerinden toplam " + cnt + " adet bulundu.";
+        extraOut = "Adet (" + safeTarget + "): " + cnt;
+        opCode =
+          "    int cnt = std::count(v.begin(), v.end(), " + safeTarget + ");\n" +
+          '    std::cout << "Adet (' + safeTarget + '): " << cnt << "\\n";';
+      }
+
+      let html = '<div style="font-weight:700;margin-bottom:8px;">Önceki Durum: { ' + ORIG.join(", ") + ' } → Sonuç:</div><div class="mem-grid">';
+      res.forEach((v, i) => {
+        let cls = "active";
+        if (op === "find" && i === foundIdx) cls = "success";
+        if (op === "count" && v === safeTarget) cls = "success";
+        html += '<div class="mem-cell ' + cls + '" style="flex:1;"><div class="mem-name">[' + i + ']</div><div class="mem-val">' + v + '</div></div>';
+      });
+      html += "</div>";
+      html += '<div class="alert alert-info">' + note + "</div>";
+      document.getElementById("algoViz").innerHTML = html;
+
+      const needFunctional = op === "sort_desc" ? "#include <functional>\n" : "";
+      const code =
+        "#include <iostream>\n#include <vector>\n#include <algorithm>\n" + needFunctional + "\n" +
+        "int main() {\n" +
+        "    std::vector<int> v = {50, 10, 40, 20, 30, 10};\n" +
+        opCode + "\n" +
+        '    for (int x : v) std::cout << x << " ";\n' +
+        '    std::cout << "\\n";\n' +
+        "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = [];
+      if (extraOut) con.push({ type: "out", text: extraOut });
+      con.push({ type: "out", text: res.join(" ") });
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    ["algoOp", "targetVal"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "300_4_algos",
+      summary: [
+        "<code>&lt;algorithm&gt;</code> başlığındaki fonksiyonlar doğrudan kapsayıcıyı değil, <strong>iteratör aralığını (<code>begin(), end()</code>)</strong> parametre alır.",
+        "<code>std::sort</code> ortalama <strong>O(N log N)</strong> hızında sıralar ve Random Access iteratör (<code>vector</code>, <code>array</code>, ham dizi) gerektirir.",
+        "<code>std::find</code> eşleşen ilk elemanın iteratörünü, bulamazsa <code>end()</code> döner; indeks için <code>std::distance(v.begin(), it)</code> kullanılır.",
+        "<code>std::count</code> ve <code>std::reverse</code> gibi algoritmalar el ile döngü yazma hatalarını azaltır."
+      ],
+      quiz: [
+        {
+          type: "text",
+          prompt: "`std::vector<int> v = {4, 1, 4, 2, 4};` için `std::count(v.begin(), v.end(), 4)` kaç döner?",
+          answer: ["3"],
+          placeholder: "Sayı yazın",
+          explanation: "Vektörde 4 değeri 3 kez geçmektedir."
+        },
+        {
+          type: "mcq",
+          prompt: "`std::find(v.begin(), v.end(), 99)` çağrısı `99` değerini bulamadığında ne döndürür?",
+          options: ["-1", "nullptr", "v.end()", "0"],
+          answer: 2,
+          explanation: "STL arama algoritmaları öğeyi bulamadığında aralığın son iteratörü olan end() değerini döndürür."
+        },
+        {
+          type: "mcq",
+          prompt: "`std::sort(lst.begin(), lst.end())` neden `std::list` üzerinde derleme hatası verir?",
+          options: [
+            "std::list sıralanamaz",
+            "std::sort Random Access iteratör ister; std::list yalnızca Bidirectional iteratör sunar (lst.sort() kullanılmalıdır)",
+            "std::sort sadece double sıralar",
+            "list::begin() yoktur"
+          ],
+          answer: 1,
+          explanation: "std::list kendi üye metodu olan lst.sort() fonksiyonunu kullanır."
+        },
+        {
+          type: "text",
+          prompt: "`std::vector<int> v = {1, 2, 3}; std::reverse(v.begin(), v.end());` sonrası elemanları boşlukla yazın:",
+          answer: ["3 2 1"],
+          placeholder: "Örn: 3 2 1",
+          explanation: "std::reverse aralığı yerinde tersine çevirir: 3 2 1."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

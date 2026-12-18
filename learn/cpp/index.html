@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KTÜ C++ İnteraktif Öğrenme Laboratuvarı — Ana Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="portal-hero">
+      <div style="font-size:0.82rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#93c5fd;margin-bottom:6px;">
+        KTÜ Bilgisayar Mühendisliği · Nesne Yönelimli Programlama
+      </div>
+      <h1>C++ İnteraktif Öğrenme &amp; Alıştırma Laboratuvarı</h1>
+      <p>
+        Kod yazmaya başlamadan önce C++ kavramlarını görsel simülatörlerle deneyimleyin, canlı üretilen C++ kodlarını sanal konsolda çalıştırın ve her alt konunun sonunda yer alan puanlı alıştırmalarla bilginizi pekiştirin.
+      </p>
+
+      <div id="portal-progress-label" style="font-size:0.88rem;font-weight:700;">Genel İlerleme: %0</div>
+      <div class="progress-wrap">
+        <div id="portal-progress-fill" class="progress-fill" style="width:0%;"></div>
+      </div>
+
+      <div class="stats-row">
+        <span class="stat-chip" id="stat-completed">Tamamlanan: 0 / 18</span>
+        <span class="stat-chip" id="stat-avg">Genel Puan Ortalaması: 0 / 100</span>
+        <span class="stat-chip">3 Modül · 18 Laboratuvar · 72 Soru</span>
+      </div>
+    </header>
+
+    <div class="portal-toolbar">
+      <input type="text" id="portal-search" class="search-box" placeholder="Konu, kavram veya anahtar kelime ara (örn: pointer, virtual, for, vector, map)...">
+      <div class="filter-pills" id="portal-filters"></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="portal-reset-btn">↺ Puanları Sıfırla</button>
+    </div>
+
+    <main id="portal-modules"></main>
+  </div>
+
+  <script src="assets/app-core.js"></script>
+  <script>
+    CppApp.renderPortal();
+  </script>
+</body>
+</html>

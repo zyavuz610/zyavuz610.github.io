@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0. C++'a Giriş ve Derleme Süreci — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <!-- 2. İnteraktif Deney Alanı -->
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: Derleme Hattı ve İlk C++ Programı</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="stageSel">Aktif Derleme Aşaması</label>
+          <select id="stageSel">
+            <option value="0">1. Preprocessing (-E → .ii)</option>
+            <option value="1">2. Compilation (-S → .s)</option>
+            <option value="2">3. Assembly (-c → .o)</option>
+            <option value="3" selected>4. Linking (Executable)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="msgInput">cout Mesajı</label>
+          <input type="text" id="msgInput" value="Merhaba KTU C++!">
+        </div>
+        <div class="control-group">
+          <label for="nlType">Satır Sonu Yöntemi</label>
+          <select id="nlType">
+            <option value="n">"\n" (Hızlı, flush yok)</option>
+            <option value="endl">std::endl (Yeni satır + flush)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="algoSel">Temel Dizi Algoritması ({12, 4, 27, 9, 18})</label>
+          <select id="algoSel">
+            <option value="sum">Toplam &amp; Ortalama</option>
+            <option value="max">En Büyük (Max)</option>
+            <option value="min">En Küçük (Min)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Sözdizimi Kontrolü</label>
+          <label class="control-inline">
+            <input type="checkbox" id="omitSemi"> Noktalı virgülü (;) unut
+          </label>
+        </div>
+      </div>
+
+      <div class="viz-box" id="pipelineViz"></div>
+    </section>
+
+    <!-- 3. Canlı C++ Kodu + Sanal Konsol -->
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>main.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol (g++ -std=c++17)</span><span>stdout / stderr</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Puanlı Alıştırma -->
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    const ARR = [12, 4, 27, 9, 18];
+    const STAGES = [
+      { name: "1. Önişleme", flag: "g++ -E main.cpp -o main.ii", desc: "#include <iostream> içeriği eklenir, yorumlar silinir." },
+      { name: "2. Derleme", flag: "g++ -S main.ii -o main.s", desc: "C++ kodu işlemciye özgü Assembly komutlarına çevrilir." },
+      { name: "3. Çevirme", flag: "g++ -c main.s -o main.o", desc: "Assembly kodu makine koduna (.o nesne dosyası) dönüşür." },
+      { name: "4. Bağlama", flag: "g++ main.o -o app", desc: "Standart C++ kütüphaneleri bağlanır, çalıştırılabilir ikili üretilir." }
+    ];
+
+    function updateLab() {
+      const stageIdx = parseInt(document.getElementById("stageSel").value, 10);
+      const msg = document.getElementById("msgInput").value || "Merhaba!";
+      const nlType = document.getElementById("nlType").value;
+      const algo = document.getElementById("algoSel").value;
+      const omitSemi = document.getElementById("omitSemi").checked;
+
+      // Pipeline visual
+      let html = '<div class="mem-grid">';
+      STAGES.forEach((st, i) => {
+        const cls = i === stageIdx ? "active" : (i < stageIdx ? "success" : "");
+        html +=
+          '<div class="mem-cell ' + cls + '" style="flex:1;min-width:170px;">' +
+            '<div class="mem-name">' + st.name + "</div>" +
+            '<div class="mem-addr">' + st.flag + "</div>" +
+            '<div class="mem-meta">' + st.desc + "</div>" +
+          "</div>";
+      });
+      html += "</div>";
+      html += '<div class="alert alert-info"><strong>Aktif Aşama:</strong> ' + STAGES[stageIdx].desc +
+        (nlType === "endl"
+          ? " | <strong>Not:</strong> <code>std::endl</code> her çağrıda çıktı tamponunu boşaltır (flush), yoğun döngülerde <code>\"\\n\"</code> daha hızlıdır."
+          : " | <strong>Not:</strong> <code>\"\\n\"</code> tamponu zorlamadığı için performanslıdır.") +
+        "</div>";
+      document.getElementById("pipelineViz").innerHTML = html;
+
+      // Code generation
+      const nlExpr = nlType === "endl" ? " << std::endl" : ' << "\\n"';
+      const semi = omitSemi ? "" : ";";
+      let algoCode = "";
+      let resultLine = "";
+
+      if (algo === "sum") {
+        const sum = ARR.reduce((a, b) => a + b, 0);
+        const avg = (sum / ARR.length).toFixed(1);
+        algoCode =
+          "    int sum = 0;\n" +
+          "    for (int i = 0; i < 5; ++i) sum += arr[i];\n" +
+          "    double avg = static_cast<double>(sum) / 5;\n" +
+          '    std::cout << "Toplam: " << sum << ", Ortalama: " << avg' + nlExpr + ";";
+        resultLine = "Toplam: " + sum + ", Ortalama: " + avg;
+      } else if (algo === "max") {
+        const mx = Math.max(...ARR);
+        algoCode =
+          "    int maxVal = arr[0];\n" +
+          "    for (int i = 1; i < 5; ++i)\n" +
+          "        if (arr[i] > maxVal) maxVal = arr[i];\n" +
+          '    std::cout << "En Buyuk: " << maxVal' + nlExpr + ";";
+        resultLine = "En Buyuk: " + mx;
+      } else {
+        const mn = Math.min(...ARR);
+        algoCode =
+          "    int minVal = arr[0];\n" +
+          "    for (int i = 1; i < 5; ++i)\n" +
+          "        if (arr[i] < minVal) minVal = arr[i];\n" +
+          '    std::cout << "En Kucuk: " << minVal' + nlExpr + ";";
+        resultLine = "En Kucuk: " + mn;
+      }
+
+      const safeMsg = msg.replace(/"/g, '\\"');
+      const code =
+        "#include <iostream>\n\n" +
+        "int main() {\n" +
+        '    std::cout << "' + safeMsg + '"' + nlExpr + semi + "\n\n" +
+        "    int arr[5] = {12, 4, 27, 9, 18};\n" +
+        algoCode + "\n" +
+        "    return 0;\n" +
+        "}";
+
+      CppApp.renderCode("codeOut", code);
+
+      // Console output
+      if (omitSemi) {
+        CppApp.renderConsole("consoleOut", [
+          { type: "err", text: "main.cpp:4: error: expected ';' before 'int'" },
+          { type: "info", text: "Derleme başarısız! C++'ta her ifade ';' ile bitmelidir." }
+        ]);
+      } else {
+        CppApp.renderConsole("consoleOut", [
+          { type: "info", text: "$ " + STAGES[stageIdx].flag },
+          { type: "out", text: msg },
+          { type: "out", text: resultLine },
+          { type: "info", text: "[Program 0 çıkış koduyla başarıyla sonlandı]" }
+        ]);
+      }
+    }
+
+    ["stageSel", "msgInput", "nlType", "algoSel", "omitSemi"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLab);
+      document.getElementById(id).addEventListener("change", updateLab);
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "100_0_intro",
+      summary: [
+        "C++ kaynak kodu <strong>Önişleme → Derleme → Çevirme → Bağlama</strong> aşamalarından geçerek çalıştırılabilir ikili dosyaya dönüşür.",
+        "<code>#include &lt;iostream&gt;</code> akış giriş/çıkışını sağlar; program her zaman <code>int main()</code> fonksiyonundan başlar.",
+        "<code>\"\\n\"</code> yalnızca yeni satıra geçerken, <code>std::endl</code> ek olarak çıktı tamponunu (buffer) boşaltır.",
+        "<code>return 0;</code> işletim sistemine programın hatasız tamamlandığını bildirir."
+      ],
+      quiz: [
+        {
+          type: "mcq",
+          prompt: "C++ derleme sürecinde `#include` direktiflerinin işlendiği ve yorum satırlarının kaldırıldığı ilk aşama hangisidir?",
+          options: ["Linking (Bağlama)", "Preprocessing (Önişleme)", "Assembly (Çevirme)", "Runtime (Çalışma Zamanı)"],
+          answer: 1,
+          explanation: "Önişlemci (preprocessor), derlemeden önce #include ve #define gibi direktifleri işler."
+        },
+        {
+          type: "text",
+          prompt: "Aşağıdaki C++ kodunun üreteceği tam çıktıyı yazınız:",
+          code: "int a = 7, b = 2;\nstd::cout << (a / b);",
+          answer: ["3"],
+          placeholder: "Örn: 3.5 veya 3",
+          explanation: "Her iki operand int olduğu için C++ tamsayı bölmesi yapar ve kesirli kısmı atar: 7 / 2 = 3."
+        },
+        {
+          type: "mcq",
+          prompt: "Yoğun çıktı üreten döngülerde `std::endl` yerine `\"\\n\"` tercih edilmesinin temel nedeni nedir?",
+          options: [
+            "std::endl yeni satıra geçmez",
+            "\"\\n\" her seferinde çıktı tamponunu boşaltmadığı (flush etmediği) için daha hızlıdır",
+            "std::endl yalnızca C dilinde çalışır",
+            "\"\\n\" sadece int değerlerle kullanılır"
+          ],
+          answer: 1,
+          explanation: "std::endl her çağrıda flush() yaparak I/O maliyetini artırır; \"\\n\" sadece yeni satır karakteri yazar."
+        },
+        {
+          type: "mcq",
+          prompt: "C++ ile C arasındaki temel farklardan hangisi doğrudur?",
+          options: [
+            "C++'ta pointer kullanılamaz",
+            "C dilinde sınıflar ve operatör aşırı yükleme yerleşiktir",
+            "C++ çok paradigmalı bir dildir; sınıf, referans, namespace ve operatör aşırı yükleme destekler",
+            "C++ programları main() fonksiyonu olmadan çalışır"
+          ],
+          answer: 2,
+          explanation: "C yordamsal (procedural) bir dildir; C++ buna ek olarak OOP, referanslar, namespace ve generic programlama sunar."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. STL İteratörleri (begin, end, rbegin, rend) — C++ Lab</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <div id="cpp-topbar"></div>
+  <div class="container">
+    <header id="cpp-hero"></header>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>🧪 İnteraktif Laboratuvar: [begin, end) İteratör İmleci ve Ters İteratör</span>
+        <span class="section-badge">Simülatör</span>
+      </h2>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="iterMode">İteratör Yönü</label>
+          <select id="iterMode">
+            <option value="fwd">İleri İteratör: begin() → end()</option>
+            <option value="rev">Ters İteratör: rbegin() → rend()</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>İmleç Kontrolü (it)</label>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPrev">◀ --it</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNext">++it ▶</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnReset">↺ Başa Dön</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-box" id="iterViz"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>💻 Canlı C++ Kodu ve Sanal Konsol</span>
+        <button type="button" class="btn btn-primary btn-sm" id="runBtn">▶ Çalıştır</button>
+      </h2>
+      <div class="code-console-grid">
+        <div class="panel-dark">
+          <div class="panel-header"><span>iterators.cpp</span><span>C++17</span></div>
+          <pre class="code-view" id="codeOut"></pre>
+        </div>
+        <div class="panel-dark">
+          <div class="panel-header"><span>Sanal Konsol</span><span>stdout / UB</span></div>
+          <div class="console-view" id="consoleOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📝 Puanlı Alıştırma (4 Soru · 100 Puan)</span>
+        <span class="section-badge">Otomatik Değerlendirme</span>
+      </h2>
+      <div id="cpp-quiz"></div>
+    </section>
+  </div>
+
+  <script src="../../assets/app-core.js"></script>
+  <script>
+    const DATA = [10, 20, 30, 40, 50];
+    let pos = 0; // 0..5 (5 = end/rend sentinel)
+
+    function updateLab() {
+      const mode = document.getElementById("iterMode").value;
+      const isRev = mode === "rev";
+      const seq = isRev ? [...DATA].reverse() : [...DATA];
+      const atEnd = pos >= seq.length;
+
+      let html = '<div style="font-weight:700;margin-bottom:8px;">Yarı Açık Aralık: [' + (isRev ? "rbegin(), rend()" : "begin(), end()") + ') — Mevcut İmleç: ' + (atEnd ? (isRev ? "rend()" : "end()") : ("*it = " + seq[pos])) + '</div><div class="mem-grid">';
+      seq.forEach((v, i) => {
+        const cls = i === pos ? "active" : "";
+        html += '<div class="mem-cell ' + cls + '" style="flex:1;"><div class="mem-name">' + (i === 0 ? (isRev ? "rbegin()" : "begin()") : "adım " + i) + '</div><div class="mem-val">' + v + '</div><div class="mem-meta">' + (i === pos ? "▲ it burada" : "—") + '</div></div>';
+      });
+      html += '<div class="mem-cell ' + (atEnd ? "danger" : "warn") + '" style="flex:1;"><div class="mem-name">' + (isRev ? "rend()" : "end()") + '</div><div class="mem-val">SENTINEL</div><div class="mem-meta">' + (atEnd ? "▲ it burada (*it YASAK!)" : "Son elemanın ötesi") + '</div></div>';
+      html += "</div>";
+
+      if (atEnd) {
+        html += '<div class="alert alert-danger"><strong>Dikkat:</strong> <code>' + (isRev ? "rend()" : "end()") + '</code> gerçek bir elemanı göstermez! Bu noktada <code>*it</code> yapmak <strong>Undefined Behavior</strong> oluşturur; döngü koşulu <code>it != ' + (isRev ? "rend()" : "end()") + '</code> ile durmalıdır.</div>';
+      }
+      document.getElementById("iterViz").innerHTML = html;
+
+      const bFn = isRev ? "rbegin()" : "begin()";
+      const eFn = isRev ? "rend()" : "end()";
+
+      const code =
+        "#include <iostream>\n#include <vector>\n\n" +
+        "int main() {\n" +
+        "    std::vector<int> nums = {10, 20, 30, 40, 50};\n" +
+        "    for (auto it = nums." + bFn + "; it != nums." + eFn + "; ++it) {\n" +
+        '        std::cout << *it << " ";\n' +
+        "    }\n" +
+        '    std::cout << "\\n";\n\n' +
+        "    auto cur = nums." + bFn + " + " + pos + ";\n" +
+        (atEnd
+          ? "    // cur == nums." + eFn + " -> *cur dereference ETMEYIN (UB)!\n"
+          : '    std::cout << "Secili *cur = " << *cur << "\\n";\n') +
+        "    return 0;\n}";
+
+      CppApp.renderCode("codeOut", code);
+
+      const con = [{ type: "out", text: seq.join(" ") }];
+      if (atEnd) {
+        con.push({ type: "warn", text: "Uyarı: cur == nums." + eFn + " (sentinel). Dereference (*cur) yasaktır!" });
+      } else {
+        con.push({ type: "out", text: "Secili *cur = " + seq[pos] });
+      }
+      CppApp.renderConsole("consoleOut", con);
+    }
+
+    document.getElementById("btnNext").addEventListener("click", function () {
+      if (pos < DATA.length) pos++;
+      updateLab();
+    });
+    document.getElementById("btnPrev").addEventListener("click", function () {
+      if (pos > 0) pos--;
+      updateLab();
+    });
+    document.getElementById("btnReset").addEventListener("click", function () {
+      pos = 0; updateLab();
+    });
+    document.getElementById("iterMode").addEventListener("change", function () {
+      pos = 0; updateLab();
+    });
+    document.getElementById("runBtn").addEventListener("click", updateLab);
+
+    CppApp.initPage({
+      topicId: "300_3_iterators",
+      summary: [
+        "İteratörler, STL kapsayıcıları ile algoritmalar arasında köprü kuran işaretçi benzeri nesnelerdir (<code>*it</code>, <code>++it</code>).",
+        "<code>begin()</code> ilk elemanı, <code>end()</code> ise <strong>son elemandan bir sonraki sanal konumu</strong> (sentinel) gösterir.",
+        "<code>rbegin()</code> ve <code>rend()</code> kapsayıcıyı sondan başa doğru dolaşmayı sağlar.",
+        "<code>cbegin()</code> / <code>cend()</code> salt okunur (<code>const_iterator</code>) erişim sunarak yanlışlıkla veri değiştirmeyi önler."
+      ],
+      quiz: [
+        {
+          type: "mcq",
+          prompt: "Bir STL kapsayıcısında `v.end()` iteratörü tam olarak nereyi işaret eder?",
+          options: [
+            "Kapsayıcının son elemanını",
+            "Son elemandan bir sonraki sanal (past-the-end) konumu",
+            "İlk elemanı",
+            "Her zaman nullptr'ı"
+          ],
+          answer: 1,
+          explanation: "end() past-the-end sentinel konumudur; *v.end() yapmak Undefined Behavior üretir."
+        },
+        {
+          type: "text",
+          prompt: "`std::vector<int> v = {2, 4, 6};` için `*v.rbegin()` ifadesinin değeri nedir?",
+          answer: ["6"],
+          placeholder: "Sayı yazın",
+          explanation: "rbegin() (reverse begin) kapsayıcının son elemanı olan 6'yı işaret eder."
+        },
+        {
+          type: "mcq",
+          prompt: "İteratörle gezerken elemanları yalnızca okumak ve değiştirmeyi derleme anında engellemek için hangisi kullanılır?",
+          options: ["begin() / end()", "cbegin() / cend()", "rbegin() / rend()", "new / delete"],
+          answer: 1,
+          explanation: "cbegin() ve cend() const_iterator döndürerek *it = ... atamasını derleme hatasıyla engeller."
+        },
+        {
+          type: "mcq",
+          prompt: "İteratör döngülerinde `it < v.end()` yerine `it != v.end()` yazılması neden daha iyi bir alışkanlıktır?",
+          options: [
+            "std::list ve std::map gibi kapsayıcıların iteratörleri '<' operatörünü desteklemez, ancak '!=' tüm iteratörlerde çalışır",
+            "'!=' daha az bellek harcar",
+            "'<' sadece int dizilerinde çalışır",
+            "C++17'de '<' yasaklanmıştır"
+          ],
+          answer: 0,
+          explanation: "Bidirectional/Forward iteratörler (list, set, map) '<' karşılaştırmasını desteklemez; '!=' tüm kapsayıcılarda evrenseldir."
+        }
+      ]
+    });
+
+    updateLab();
+  </script>
+</body>
+</html>
